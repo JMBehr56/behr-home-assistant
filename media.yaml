@@ -1,0 +1,207 @@
+# MEDIA tab (view). Needs: button-card (HACS), templates "speaker_cabinet" and "stereo_btn" from button-card-templates.yaml,
+# the SpotifyPlus integration, and script.speaker_tap (see script-speaker-tap.yaml).
+# Left: one speaker tile per media_player (tap = pause, or move Spotify to that speaker). Right: now-playing "stereo" with prev/play/next.
+# Change: every media_player entity, the "device" name (must match the speaker's name in Spotify Connect), and media_player.spotifyplus_your_account.
+title: Media
+path: media
+icon: "mdi:speaker"
+type: panel
+background: "radial-gradient(circle at 50% 30%, #121a2c 0%, #070a12 75%)"
+cards:
+- type: horizontal-stack
+  cards:
+  - type: grid
+    columns: 2
+    square: false
+    cards:
+    - type: "custom:button-card"
+      template: speaker_cabinet
+      entity: media_player.all_speakers
+      variables:
+        name: All speakers
+      tap_action:
+        action: call-service
+        service: script.speaker_tap
+        data:
+          speaker: media_player.all_speakers
+          device: All Speakers
+      hold_action:
+        action: more-info
+    - type: "custom:button-card"
+      template: speaker_cabinet
+      entity: media_player.basement_speaker
+      variables:
+        name: Basement
+      tap_action:
+        action: call-service
+        service: script.speaker_tap
+        data:
+          speaker: media_player.basement_speaker
+          device: Basement Speaker
+      hold_action:
+        action: more-info
+    - type: "custom:button-card"
+      template: speaker_cabinet
+      entity: media_player.garage_speaker
+      variables:
+        name: Garage
+      tap_action:
+        action: call-service
+        service: script.speaker_tap
+        data:
+          speaker: media_player.garage_speaker
+          device: Garage Speaker
+      hold_action:
+        action: more-info
+    - type: "custom:button-card"
+      template: speaker_cabinet
+      entity: media_player.bedroom_1_speaker
+      variables:
+        name: "Bedroom 1"
+      tap_action:
+        action: call-service
+        service: script.speaker_tap
+        data:
+          speaker: media_player.bedroom_1_speaker
+          device: "Bedroom 1 Speaker"
+      hold_action:
+        action: more-info
+    - type: "custom:button-card"
+      template: speaker_cabinet
+      entity: media_player.kitchen_speaker
+      variables:
+        name: Kitchen
+      tap_action:
+        action: call-service
+        service: script.speaker_tap
+        data:
+          speaker: media_player.kitchen_speaker
+          device: Kitchen Speaker
+      hold_action:
+        action: more-info
+    - type: "custom:button-card"
+      template: speaker_cabinet
+      entity: media_player.bedroom_2_speaker
+      variables:
+        name: "Bedroom 2"
+      tap_action:
+        action: call-service
+        service: script.speaker_tap
+        data:
+          speaker: media_player.bedroom_2_speaker
+          device: "Bedroom 2 Speaker"
+      hold_action:
+        action: more-info
+  - type: vertical-stack
+    cards:
+    - type: "custom:button-card"
+      entity: media_player.spotifyplus_your_account
+      show_name: false
+      show_icon: false
+      show_state: false
+      aspect_ratio: "3/2"
+      tap_action:
+        action: call-service
+        service: media_player.media_play_pause
+        target:
+          entity_id: media_player.spotifyplus_your_account
+      hold_action:
+        action: more-info
+      styles:
+        card:
+        - background: transparent
+        - border: none
+        - box-shadow: none
+        - padding: 0
+        grid:
+        - grid-template-areas: "\"scene\""
+        - grid-template-columns: "1fr"
+        - grid-template-rows: "1fr"
+        custom_fields:
+          scene:
+          - width: "100%"
+          - height: "100%"
+      custom_fields:
+        scene: |-
+          [[[
+            const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            const cut = (s, n) => (s.length > n ? s.slice(0, n - 3) + '...' : s);
+            const FONT = "font-family: Roboto, sans-serif;";
+            const st = entity.state;
+            const a = entity.attributes || {};
+            const playing = st === 'playing';
+            const has = !!a.media_title && ['off', 'unavailable', 'standby'].indexOf(st) < 0;
+            const title = has ? esc(cut(String(a.media_title), 22)) : 'No media playing';
+            const artist = has ? esc(cut(String(a.media_artist || ''), 30)) : '';
+            const pic = a.entity_picture_local || a.entity_picture || '';
+            const vol = (typeof a.volume_level === 'number') ? a.volume_level : 0;
+            const ang = -135 + 270 * Math.max(0, Math.min(1, vol));
+            let bars = '';
+            for (let i = 0; i < 14; i++) {
+              const dur = (0.6 + ((i * 37) % 7) * 0.12).toFixed(2);
+              const del = (i * 0.07).toFixed(2);
+              bars += `<rect class="eq" x="${222 + i * 22}" y="176" width="14" height="30" rx="2" fill="#1ed760" style="animation-duration:${dur}s;animation-delay:${del}s"/>`;
+            }
+            let art = '';
+            if (has && pic) {
+              art = `<image href="${esc(pic)}" x="56" y="56" width="146" height="146" preserveAspectRatio="xMidYMid slice"/>`;
+            } else {
+              art = `<circle cx="129" cy="129" r="55" fill="#1ed760"/><g fill="none" stroke="#04120a" stroke-width="8" stroke-linecap="round"><path d="M92 108 Q130 96 166 112"/><path d="M96 128 Q130 118 162 130"/><path d="M102 147 Q130 140 156 149"/></g>`;
+            }
+            let grille = '';
+            for (let i = 0; i < 6; i++) {
+              grille += `<line x1="390" y1="${248 + i * 18}" x2="556" y2="${248 + i * 18}" stroke="#2a323f" stroke-width="6" stroke-linecap="round"/>`;
+            }
+            let s = `<svg viewBox="0 0 600 400" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" class="${playing ? 'pl' : ''}" style="display:block">`;
+            s += `<style>@keyframes eq{0%,100%{transform:scaleY(.15)}50%{transform:scaleY(1)}}.eq{transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(.12)}.pl .eq{animation-name:eq;animation-iteration-count:infinite;animation-timing-function:ease-in-out}</style>`;
+            s += `<rect x="8" y="8" width="584" height="384" rx="28" fill="#14181f" stroke="#1ed760" stroke-width="4"/>`;
+            s += `<rect x="22" y="22" width="556" height="356" rx="20" fill="#0d1117" stroke="#2a323f" stroke-width="2"/>`;
+            s += `<rect x="44" y="44" width="512" height="170" rx="12" fill="#04120a" stroke="#1ed760" stroke-width="2"/>`;
+            s += art;
+            s += `<text x="222" y="98" font-size="30" font-weight="700" fill="#1ed760" style="${FONT}">${title}</text>`;
+            s += `<text x="222" y="134" font-size="22" fill="#9be7b4" style="${FONT}">${artist}</text>`;
+            s += `<text x="222" y="162" font-size="14" fill="#4f9c6b" letter-spacing="3" style="${FONT}">SPOTIFY</text>`;
+            s += bars;
+            s += `<circle cx="110" cy="300" r="48" fill="#2a323f" stroke="#9aa6ba" stroke-width="4"/>`;
+            s += `<circle cx="110" cy="300" r="38" fill="#171c26" stroke="#3b475c" stroke-width="2"/>`;
+            s += `<g style="transform: rotate(${ang}deg); transform-origin: 110px 300px; transition: transform 0.6s ease-out;"><line x1="110" y1="300" x2="110" y2="266" stroke="#1ed760" stroke-width="6" stroke-linecap="round"/></g>`;
+            s += `<text x="110" y="370" text-anchor="middle" font-size="14" fill="#8fa0ba" letter-spacing="3" style="${FONT}">VOLUME</text>`;
+            s += `<circle cx="300" cy="248" r="7" fill="${playing ? '#1ed760' : '#2a323f'}"/>`;
+            s += `<text x="300" y="298" text-anchor="middle" font-size="28" font-weight="700" fill="#1ed760" letter-spacing="8" style="${FONT}">SPOTIFY</text>`;
+            s += `<text x="300" y="326" text-anchor="middle" font-size="14" fill="#8fa0ba" letter-spacing="6" style="${FONT}">STEREO</text>`;
+            s += grille;
+            s += `</svg>`;
+            return s;
+          ]]]
+    - type: horizontal-stack
+      cards:
+      - type: "custom:button-card"
+        template: stereo_btn
+        entity: media_player.spotifyplus_your_account
+        variables:
+          kind: prev
+        tap_action:
+          action: call-service
+          service: media_player.media_previous_track
+          target:
+            entity_id: media_player.spotifyplus_your_account
+      - type: "custom:button-card"
+        template: stereo_btn
+        entity: media_player.spotifyplus_your_account
+        variables:
+          kind: play
+        tap_action:
+          action: call-service
+          service: media_player.media_play_pause
+          target:
+            entity_id: media_player.spotifyplus_your_account
+      - type: "custom:button-card"
+        template: stereo_btn
+        entity: media_player.spotifyplus_your_account
+        variables:
+          kind: next
+        tap_action:
+          action: call-service
+          service: media_player.media_next_track
+          target:
+            entity_id: media_player.spotifyplus_your_account

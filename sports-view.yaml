@@ -1,0 +1,38 @@
+# SPORTS tab (view). Needs: button-card (HACS).
+# 1. Copy sports.html (same folder) to /config/www/sports.html  (HA serves it as /local/sports.html)
+# 2. Paste this view into your dashboard (raw configuration editor).
+# Live NHL/NFL scores from ESPN's unofficial public scoreboard feed (no key needed, can change or break without notice).
+title: Sports
+path: sports
+icon: "mdi:trophy"
+background: "radial-gradient(circle at 50% 30%, #121a2c 0%, #070a12 75%)"
+type: sections
+max_columns: 4
+sections:
+- type: grid
+  cards:
+  - type: "custom:button-card"
+    show_name: false
+    show_icon: false
+    show_state: false
+    tap_action:
+      action: none
+    custom_fields:
+      page: "[[[ return '<iframe scrolling=\"no\" src=\"/local/sports.html\" style=\"pointer-events:auto;border:0;width:100%;height:2000px;background:transparent\"></iframe>' ]]]"
+    styles:
+      card:
+      - padding: "0"
+      - background: transparent
+      - border: none
+      - box-shadow: none
+      grid:
+      - grid-template-areas: "\"page\""
+      - grid-template-columns: "1fr"
+      - grid-template-rows: "1fr"
+      custom_fields:
+        page:
+        - width: "100%"
+        - height: "100%"
+    grid_options:
+      columns: full
+  column_span: 4

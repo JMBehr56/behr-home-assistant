@@ -1,0 +1,34 @@
+# Script used by the Media tab speaker tiles (script.speaker_tap).
+# Tap a speaker: if it is playing, pause it; otherwise move Spotify playback to it. Needs the SpotifyPlus integration.
+# Change media_player.spotifyplus_your_account to your own SpotifyPlus entity.
+alias: Speaker tap
+mode: single
+fields:
+  speaker:
+    name: Speaker
+    description: The speaker that was tapped
+    required: true
+    selector:
+      entity:
+        domain: media_player
+  device:
+    name: Spotify Connect name
+    description: The speaker's name exactly as shown in Spotify
+    required: true
+    selector:
+      text:
+sequence:
+  - choose:
+      - conditions:
+          - condition: template
+            value_template: "{{ states(speaker) == 'playing' }}"
+        sequence:
+          - action: media_player.media_pause
+            target:
+              entity_id: "{{ speaker }}"
+    default:
+      - action: spotifyplus.player_transfer_playback
+        data:
+          entity_id: media_player.spotifyplus_your_account
+          device_id: "{{ device }}"
+          play: true

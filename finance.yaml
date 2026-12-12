@@ -1,0 +1,68 @@
+# FINANCE tab (view): "upcoming distributions" table for dividend/distribution-paying funds. Needs: card-mod (HACS).
+# THIS IS A GENERIC TEMPLATE. All tickers, share counts, rates and dates below are made-up examples, replace them with your own.
+# How it works:
+#  - input_number.shares_<x> = how many shares you own, input_number.rate_<x> = distribution per share (create these helpers, one pair per fund).
+#  - "rows" = known payment records:  [record_date, "FUND", "ok" or "est"]  (optionally a 4th value = share count that applied on that date).
+#  - "pat" = day(s) of the month each fund normally pays. The card projects the next payments forward from the last row automatically,
+#    so you don't have to keep adding rows. Update "rows" when a real payment posts (use the real record date and amount).
+#  - "drip" = funds whose distributions are reinvested (shown as "reinvested" instead of "cash").
+#  - The table shows each fund's next 2 payments, and the first payment day's cash total.
+#  - Displayed day = record date + 1 (my brokerage pays the day after). Remove the "+ 86400" parts if yours pays on the record date.
+# To make a second account's card (e.g. a family member's), copy the markdown card and point it at a second set of helpers.
+title: Finance
+path: finance
+icon: "mdi:cash-multiple"
+cards:
+- type: markdown
+  content: |-
+    {% set today = now().date().isoformat() %}
+    {% set sh = {'AAA': states('input_number.shares_aaa')|float(0), 'BBB': states('input_number.shares_bbb')|float(0), 'CCC': states('input_number.shares_ccc')|float(0)} %}
+    {% set rt = {'AAA': states('input_number.rate_aaa')|float(0), 'BBB': states('input_number.rate_bbb')|float(0), 'CCC': states('input_number.rate_ccc')|float(0)} %}
+    {% set rows = [["2026-12-07","AAA","ok"],["2026-12-07","BBB","est"],["2026-12-07","CCC","est"],["2026-12-22","AAA","est"]] %}
+    {% set drip = ["CCC"] %}
+    {% set ft = {'AAA':'mark','BBB':'ins','CCC':'cite'} %}
+    {% set pat = {'AAA': [7, 22], 'BBB': [7], 'CCC': [7]} %}
+    {% set order = {'AAA': 1, 'BBB': 2, 'CCC': 3} %}
+    {% set ns = namespace(total=0, all=0, cands=[], seen=[], first='', firstcash=0) %}
+    {%- for f in pat -%}
+    {%- set ln = namespace(last='') -%}
+    {%- for r in rows -%}{%- if r[1] == f and r[0] > ln.last -%}{%- set ln.last = r[0] -%}{%- endif -%}{%- endfor -%}
+    {%- for r in rows -%}{%- if r[1] == f -%}{%- set ns.cands = ns.cands + [[r[0], order[f], f, r[2], (r[3] if r | length > 3 else -1)]] -%}{%- endif -%}{%- endfor -%}
+    {%- for k in range(0, 8) -%}
+    {%- set m0 = now().month + k -%}
+    {%- set yy = now().year + ((m0 - 1) // 12) -%}
+    {%- set mm = ((m0 - 1) % 12) + 1 -%}
+    {%- set leap = (yy % 4 == 0 and (yy % 100 != 0 or yy % 400 == 0)) -%}
+    {%- set dim = [31, 29 if leap else 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31] -%}
+    {%- for d in pat[f] -%}
+    {%- set dd = [d, dim[mm - 1]] | min -%}
+    {%- set ds = '%04d-%02d-%02d' | format(yy, mm, dd) -%}
+    {%- if ds > ln.last -%}{%- set ns.cands = ns.cands + [[ds, order[f], f, 'est', -1]] -%}{%- endif -%}
+    {%- endfor -%}
+    {%- endfor -%}
+    {%- endfor -%}
+    ## Upcoming distributions
+
+    | In your account | Fund | Amount | Type |
+    |:--|:--|--:|:--|
+    {% for r in ns.cands | sort -%}
+    {% if (as_timestamp(r[0]) + 86400) | timestamp_custom("%Y-%m-%d") >= today and ns.seen.count(r[2]) < 2 -%}
+    {% set n = r[4] if r[4] >= 0 else sh[r[2]] -%}
+    {% if n > 0 -%}
+    {% set ns.seen = ns.seen + [r[2]] -%}
+    {% set amt = n * rt[r[2]] -%}
+    {% set ns.all = ns.all + amt %}{% if r[2] not in drip %}{% set ns.total = ns.total + amt %}{% endif -%}
+    {% if ns.first == '' %}{% set ns.first = r[0] %}{% endif -%}
+    {% if r[0] == ns.first and r[2] not in drip %}{% set ns.firstcash = ns.firstcash + amt %}{% endif -%}
+    | {{ (as_timestamp(r[0]) + 86400) | timestamp_custom("%a %b %-d") }} | <{{ ft[r[2]] }}>{{ r[2] }}</{{ ft[r[2]] }}> | ${{ "{:,.2f}".format(amt) }} | {% if r[2] in drip %}<code>reinvested</code>{% else %}<u>cash</u>{% endif %} |
+    {% endif -%}
+    {% endif -%}
+    {% endfor %}
+
+    **Next payment day ({{ (as_timestamp(ns.first) + 86400) | timestamp_custom("%a %b %-d") }}): ${{ "{:,.2f}".format(ns.firstcash) }} cash**
+
+    All shown: ${{ "{:,.2f}".format(ns.all) }} total · ${{ "{:,.2f}".format(ns.total) }} cash · ${{ "{:,.2f}".format(ns.all - ns.total) }} reinvested
+  card_mod:
+    style:
+      ".": "ha-markdown { font-size: 23px; } ha-card { border: 2px solid #2563eb !important; background: rgba(37,99,235,0.10) !important; }"
+      "ha-markdown$": "table, td, th, p, strong { font-size: 22px !important; } h2 { font-size: 28px !important; background: #2563eb !important; color: #ffffff !important; padding: 6px 16px !important; border-radius: 10px !important; margin: 0 0 10px 0 !important; } td, th { padding: 4px 10px !important; white-space: nowrap !important; line-height: 1.25 !important; } th { color: #93c5fd !important; } table { width: auto !important; } strong { color: #ffffff; } mark{background:none !important;color:#38bdf8 !important;font-weight:700} ins{text-decoration:none !important;color:#a78bfa !important;font-weight:700} cite{font-style:normal !important;color:#34d399 !important;font-weight:700} kbd{font-family:inherit !important;background:none !important;border:none !important;box-shadow:none !important;color:#fbbf24 !important;font-weight:700;padding:0 !important} var{font-style:normal !important;color:#f472b6 !important;font-weight:700} samp{font-family:inherit !important;color:#22c55e !important;font-weight:700} code{font-family:inherit !important;background:none !important;color:#f59e0b !important;font-weight:700;padding:0 !important} u{text-decoration:none !important;color:#22c55e !important;font-weight:700} del{text-decoration:none !important;color:#f472b6 !important;font-weight:700} code{font-size:22px !important;} "

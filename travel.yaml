@@ -1,0 +1,40 @@
+# TRAVEL tab (view). Needs: card-mod (HACS).
+# Edit the "trips" line at the top of the card. Each trip is:
+#   ["Name", "Who", [["Flight", "FROM", "TO", "YYYY-MM-DD HH:MM", "YYYY-MM-DD HH:MM"], ...]]
+# Example: [["Mexico","Family",[["AB 100","YYZ","CUN","2027-01-01 08:15","2027-01-01 15:40"],["AB 101","CUN","YYZ","2027-01-10 16:30","2027-01-10 21:55"]]]]
+# With no trips it shows "No upcoming trips". A trip disappears after its last flight lands.
+title: Travel
+path: travel
+icon: "mdi:airplane"
+type: panel
+background: "radial-gradient(circle at 50% 30%, #121a2c 0%, #070a12 75%)"
+cards:
+- type: markdown
+  content: |-
+    {% set trips = [] %}
+    {% set today = now().date().isoformat() %}
+    {% set ns = namespace(shown=0) %}
+    ## Travel
+
+    {% for t in trips -%}
+    {% set first = t[2][0][3][:10] -%}
+    {% set last = t[2][-1][4][:10] -%}
+    {% if last >= today -%}
+    {% set ns.shown = ns.shown + 1 -%}
+    {% set d = ((as_timestamp(first ~ ' 12:00') - as_timestamp(today ~ ' 12:00')) / 86400) | round(0) | int -%}
+    ### ✈ {{ t[0] }} · {{ t[1] }} · {% if d > 1 %}in {{ d }} days{% elif d == 1 %}tomorrow{% elif first == today %}today{% else %}travelling now{% endif %}
+
+    | Day | Flight | Route | Departs | Arrives |
+    |:--|:--|:--|:--|:--|
+    {% for l in t[2] -%}
+    | {{ as_timestamp(l[3]) | timestamp_custom("%a %b %-d") }} | **{{ l[0] }}** | {{ l[1] }} → {{ l[2] }} | {{ as_timestamp(l[3]) | timestamp_custom("%-I:%M %p") }} | {{ as_timestamp(l[4]) | timestamp_custom("%-I:%M %p") }}{% if l[4][:10] != l[3][:10] %} ({{ as_timestamp(l[4]) | timestamp_custom("%b %-d") }}){% endif %} |
+    {% endfor %}
+    {% endif -%}
+    {% endfor -%}
+    {% if ns.shown == 0 %}
+    # No upcoming trips
+    {% endif %}
+  card_mod:
+    style:
+      ".": "ha-markdown { font-size: 23px; } ha-card { border: 2px solid #14b8a6 !important; background: rgba(20,184,166,0.10) !important; }"
+      "ha-markdown$": "table, td, th, p, strong { font-size: 22px !important; } h2 { font-size: 28px !important; background: #14b8a6 !important; color: #04201c !important; padding: 6px 16px !important; border-radius: 10px !important; margin: 0 0 10px 0 !important; } h1 { font-size: 40px !important; text-align: center !important; color: #ffffff !important; margin: 30px 0 !important; } h3 { font-size: 26px !important; color: #ffffff !important; margin: 14px 0 6px 0 !important; } td, th { padding: 4px 12px !important; white-space: nowrap !important; line-height: 1.25 !important; } th { color: #5eead4 !important; } table { width: auto !important; } strong { color: #5eead4 !important; }"

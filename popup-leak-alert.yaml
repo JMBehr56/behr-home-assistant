@@ -1,0 +1,39 @@
+# WATER LEAK full-screen pop-up (hidden subview). Needs: button-card (HACS).
+# It lists every binary_sensor whose id ends in _leak_sensor_flood and is on. Rename that suffix to match your leak sensors.
+title: Leak
+path: leak
+subview: true
+type: panel
+cards:
+- type: "custom:button-card"
+  show_icon: false
+  show_name: false
+  show_state: false
+  show_label: false
+  triggers_update: all
+  tap_action:
+    action: navigate
+    navigation_path: "/home-control/home"
+  extra_styles: "@keyframes leakpulse { from { background: #3a0b0b; } to { background: #c62828; } }"
+  styles:
+    card:
+    - height: "calc(100vh - 64px)"
+    - border-radius: "0"
+    - animation: leakpulse 1s infinite alternate
+    - border: none
+    custom_fields:
+      scene:
+      - width: "100%"
+      - color: "#ffffff"
+      - text-align: center
+    grid:
+    - grid-template-areas: "\"scene\""
+    - grid-template-columns: "1fr"
+    - grid-template-rows: "1fr"
+  custom_fields:
+    scene: |-
+      [[[
+      const wet = Object.values(states).filter(s => s.entity_id.startsWith('binary_sensor.') && s.entity_id.endsWith('_leak_sensor_flood') && s.state === 'on').map(s => (s.attributes.friendly_name || '').replace(' Leak Sensor Flood', ''));
+      const names = wet.length ? wet.join(' and ') : 'Sensor dry';
+      return '<div style="font-family:sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;height:calc(100vh - 64px);color:#fff;text-align:center"><div style="font-size:160px;line-height:1">💧</div><div style="font-size:84px;font-weight:800;letter-spacing:4px">WATER LEAK</div><div style="font-size:56px;font-weight:700;margin-top:18px">' + names + '</div><div style="font-size:26px;margin-top:40px;opacity:.85">Tap anywhere to dismiss</div></div>';
+      ]]]

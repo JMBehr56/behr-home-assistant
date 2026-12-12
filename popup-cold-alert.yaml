@@ -1,0 +1,35 @@
+# COLD ALERT full-screen pop-up (hidden subview). Needs: button-card (HACS).
+# Change entity to your outdoor temperature sensor. Open it from an automation by navigating the tablet to /home-control/cold.
+title: Cold Alert
+path: cold
+subview: true
+type: panel
+theme: default
+cards:
+- type: "custom:button-card"
+  entity: sensor.your_city_temperature
+  show_icon: false
+  show_name: false
+  show_state: false
+  show_label: false
+  tap_action:
+    action: navigate
+    navigation_path: "/home-control/home"
+  extra_styles: "@keyframes coldpulse { from { background: #0b1d3a; } to { background: #1e66d0; } }"
+  styles:
+    card:
+    - height: "calc(100vh - 64px)"
+    - border-radius: "0"
+    - animation: coldpulse 1s infinite alternate
+    - border: none
+    custom_fields:
+      scene:
+      - width: "100%"
+      - color: "#ffffff"
+      - text-align: center
+    grid:
+    - grid-template-areas: "\"scene\""
+    - grid-template-columns: "1fr"
+    - grid-template-rows: "1fr"
+  custom_fields:
+    scene: "[[[ const t = Math.round(parseFloat(entity.state)); return `<div style=\"font-family:sans-serif;display:flex;flex-direction:column;justify-content:center;height:calc(100vh - 64px)\"><div style=\"font-size:7vw;font-weight:600;letter-spacing:.1em\">COLD TONIGHT</div><div style=\"font-size:24vw;font-weight:800;line-height:1\">${t}°C</div><div style=\"font-size:3vw;opacity:.8\">Tap anywhere to dismiss</div></div>`; ]]]"

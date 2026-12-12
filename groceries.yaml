@@ -1,0 +1,118 @@
+# GROCERIES tab (view). Needs: button-card (HACS) + templates "grocery_item" and "grocery_header" from button-card-templates.yaml.
+# Each item is an input_boolean you create (Settings > Helpers > Toggle). Tap an item to mark it "need to buy" (turns orange), tap again to clear.
+# The "Send list to phone" tile runs script.grocery_send_to_phone, which you write yourself (mine builds a text of the items that are on and sends it as a phone notification).
+# This is a trimmed example list. Copy a card to add more items, copy a header + grid to add a category.
+title: Groceries
+path: groceries
+icon: "mdi:cart"
+type: panel
+cards:
+- type: vertical-stack
+  cards:
+  - type: grid
+    columns: 2
+    square: false
+    cards:
+    - type: tile
+      entity: script.grocery_send_to_phone
+      name: Send list to phone
+      icon: "mdi:cellphone-message"
+      vertical: false
+      state_content: []
+      tap_action:
+        action: perform-action
+        perform_action: script.grocery_send_to_phone
+      icon_tap_action:
+        action: perform-action
+        perform_action: script.grocery_send_to_phone
+  - type: "custom:button-card"
+    template: grocery_header
+    name: Meat
+  - type: grid
+    columns: 4
+    square: false
+    cards:
+    - type: "custom:button-card"
+      template: grocery_item
+      entity: input_boolean.grocery_meat_hamburgers
+      name: Hamburgers
+    - type: "custom:button-card"
+      template: grocery_item
+      entity: input_boolean.grocery_meat_shrimp
+      name: Shrimp
+    - type: "custom:button-card"
+      template: grocery_item
+      entity: input_boolean.grocery_meat_steak
+      name: Steak
+  - type: "custom:button-card"
+    template: grocery_header
+    name: Dairy and eggs
+  - type: grid
+    columns: 4
+    square: false
+    cards:
+    - type: "custom:button-card"
+      template: grocery_item
+      entity: input_boolean.grocery_dairy_cheese_strings
+      name: Cheese Strings
+    - type: "custom:button-card"
+      template: grocery_item
+      entity: input_boolean.grocery_dairy_shredded_cheese
+      name: Shredded Cheese
+    - type: "custom:button-card"
+      template: grocery_item
+      entity: input_boolean.grocery_dairy_egg_whites
+      name: Egg Whites
+  - type: "custom:button-card"
+    template: grocery_header
+    name: Produce
+  - type: grid
+    columns: 4
+    square: false
+    cards:
+    - type: "custom:button-card"
+      template: grocery_item
+      entity: input_boolean.grocery_produce_oranges
+      name: Oranges
+    - type: "custom:button-card"
+      template: grocery_item
+      entity: input_boolean.grocery_produce_apples
+      name: Apples
+    - type: "custom:button-card"
+      template: grocery_item
+      entity: input_boolean.grocery_produce_cucumber
+      name: Cucumber
+  - type: "custom:button-card"
+    template: grocery_header
+    name: Pantry
+  - type: grid
+    columns: 4
+    square: false
+    cards:
+    - type: "custom:button-card"
+      template: grocery_item
+      entity: input_boolean.grocery_pantry_wheat_spaghetti
+      name: Wheat Spaghetti
+    - type: "custom:button-card"
+      template: grocery_item
+      entity: input_boolean.grocery_pantry_jasmine_rice
+      name: Jasmine Rice
+    - type: "custom:button-card"
+      template: grocery_item
+      entity: input_boolean.grocery_pantry_whole_oats
+      name: Whole Oats
+    - type: "custom:button-card"
+      template: grocery_item
+      entity: input_boolean.grocery_pantry_medium_salsa
+      name: Medium Salsa
+  - type: "custom:button-card"
+    template: grocery_header
+    name: Household
+  - type: grid
+    columns: 4
+    square: false
+    cards:
+    - type: "custom:button-card"
+      template: grocery_item
+      entity: input_boolean.grocery_household_toilet_paper
+      name: Toilet Paper

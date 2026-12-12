@@ -1,0 +1,104 @@
+# LIGHTS tab (view). Needs: button-card (HACS) + the "light_tile" template from button-card-templates.yaml.
+# Each tile: entity (any light/switch/input_boolean), name, kind (bulb, lamp, outdoor, flood, tv, bed, desk, plug, away), color.
+# The "away" tile expects an input_boolean you create yourself.
+title: Lights
+path: lights
+icon: "mdi:lightbulb-on"
+type: panel
+background: "radial-gradient(circle at 50% 30%, #121a2c 0%, #070a12 75%)"
+cards:
+- type: grid
+  columns: 5
+  square: false
+  cards:
+  - type: "custom:button-card"
+    template: light_tile
+    entity: input_boolean.away
+    variables:
+      name: Away
+      kind: away
+      color: "#ff5252"
+  - type: "custom:button-card"
+    template: light_tile
+    entity: switch.front_door
+    variables:
+      name: Front door
+      kind: outdoor
+      color: "#b967ff"
+  - type: "custom:button-card"
+    template: light_tile
+    entity: light.driveway_floodlight
+    variables:
+      name: Driveway
+      kind: flood
+      color: "#67e8f9"
+  - type: "custom:button-card"
+    template: light_tile
+    entity: switch.kitchen_island
+    variables:
+      name: Kitchen island
+      kind: bulb
+      color: "#4ade80"
+  - type: "custom:button-card"
+    template: light_tile
+    entity: switch.kitchen_sink
+    variables:
+      name: Kitchen sink
+      kind: bulb
+      color: "#fbbf24"
+  - type: "custom:button-card"
+    template: light_tile
+    entity: light.computer_desk
+    variables:
+      name: Computer desk
+      kind: desk
+      color: "#c4b5fd"
+  - type: "custom:button-card"
+    template: light_tile
+    entity: light.tv_backlight
+    variables:
+      name: TV backlight
+      kind: tv
+      color: "#f472b6"
+  - type: "custom:button-card"
+    template: light_tile
+    entity: light.basement
+    variables:
+      name: Basement
+      kind: bulb
+      color: "#22d3ee"
+  - type: "custom:button-card"
+    template: light_tile
+    entity: switch.bedroom_1
+    variables:
+      name: Bedroom 1
+      kind: bulb
+      color: "#38bdf8"
+  - type: "custom:button-card"
+    template: light_tile
+    entity: switch.bedroom_2_lamp
+    variables:
+      name: Bedroom 2 lamp
+      kind: lamp
+      color: "#ff5c8a"
+  - type: "custom:button-card"
+    template: light_tile
+    entity: light.bedroom_2_bed
+    variables:
+      name: Bedroom 2 bed
+      kind: bed
+      color: "#6ee7b7"
+  - type: "custom:button-card"
+    template: light_tile
+    entity: switch.smart_plug_2
+    variables:
+      name: Plug 2
+      kind: plug
+      color: "#a3e635"
+  - type: "custom:button-card"
+    template: light_tile
+    entity: switch.truck_plug
+    variables:
+      name: Truck plug
+      kind: plug
+      color: "#fb923c"

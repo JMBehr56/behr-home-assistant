@@ -1,0 +1,925 @@
+# NUTRITION tab (view): calories and macros as big tiles: today, 1-week average, 4-week average and your goal.
+# Needs: button-card (HACS).
+# THIS IS A TEMPLATE: it only shows data you provide. I create sensors named calories_today, calories_1_week_avg, calories_4_week_avg
+# (same pattern for protein, carbs, fat, fiber, sodium). Mine are fed from MyFitnessPal data pushed in through Health Auto Export,
+# with template sensors for the averages. Make your own with the same names or rename them here.
+# Calories tile colours: green = fine, yellow = under the low number, red + bold = over the high number. Change the 2000 / 1700 in the calorie tiles.
+# The 4th tile in each row is a fixed "goal" number: edit the number text (e.g. 2,000) to your own goal.
+title: Nutrition
+path: nutrition
+icon: "mdi:food-apple"
+type: panel
+background: "radial-gradient(circle at 50% 30%, #121a2c 0%, #070a12 75%)"
+cards:
+- type: vertical-stack
+  cards:
+  - type: markdown
+    content: |-
+      ## Food
+      Green = on target, red = off.
+  - type: grid
+    columns: 4
+    square: false
+    cards:
+      - type: "custom:button-card"
+        entity: sensor.calories_today
+        show_name: false
+        show_icon: false
+        show_state: false
+        tap_action:
+          action: none
+        triggers_update: all
+        custom_fields:
+          label: "Calories today"
+          value: "[[[ const s=states['sensor.calories_today']; const ok=s&&!isNaN(parseFloat(s.state)); const x=ok?parseFloat(s.state):null; const n=ok?Math.round(parseFloat(s.state)).toLocaleString('en-US'):'--'; const red=ok&&x>2000; const col=!ok?'#fff':(x<1700?'#fde047':(red?'#fca5a5':'#86efac')); return '<span style=\"color:'+col+(red?';font-weight:900':'')+'\">'+n+'</span><span style=\"font-size:20px;font-weight:500;opacity:.65;margin-left:6px\">kcal</span>'; ]]]"
+        styles:
+          card:
+          - background: "rgba(255,255,255,0.05)"
+          - border-radius: "20px"
+          - border: "1px solid rgba(255,255,255,0.08)"
+          - box-shadow: none
+          - padding: "18px 20px"
+          - height: "150px"
+          grid:
+          - grid-template-areas: "\"label\" \"value\""
+          - grid-template-rows: auto 1fr
+          - grid-template-columns: "1fr"
+          custom_fields:
+            label:
+            - justify-self: start
+            - font-size: "14px"
+            - letter-spacing: "1.5px"
+            - text-transform: uppercase
+            - color: "rgba(255,255,255,0.6)"
+            value:
+            - justify-self: start
+            - align-self: end
+            - font-size: "52px"
+            - font-weight: "700"
+            - color: "#fff"
+
+      - type: "custom:button-card"
+        entity: sensor.calories_1_week_avg
+        show_name: false
+        show_icon: false
+        show_state: false
+        tap_action:
+          action: none
+        triggers_update: all
+        custom_fields:
+          label: "Calories 1 wk avg"
+          value: "[[[ const s=states['sensor.calories_1_week_avg']; const ok=s&&!isNaN(parseFloat(s.state)); const x=ok?parseFloat(s.state):null; const n=ok?Math.round(parseFloat(s.state)).toLocaleString('en-US'):'--'; const red=ok&&x>2000; const col=!ok?'#fff':(x<1700?'#fde047':(red?'#fca5a5':'#86efac')); return '<span style=\"color:'+col+(red?';font-weight:900':'')+'\">'+n+'</span><span style=\"font-size:20px;font-weight:500;opacity:.65;margin-left:6px\">kcal</span>'; ]]]"
+        styles:
+          card:
+          - background: "rgba(255,255,255,0.05)"
+          - border-radius: "20px"
+          - border: "1px solid rgba(255,255,255,0.08)"
+          - box-shadow: none
+          - padding: "18px 20px"
+          - height: "150px"
+          grid:
+          - grid-template-areas: "\"label\" \"value\""
+          - grid-template-rows: auto 1fr
+          - grid-template-columns: "1fr"
+          custom_fields:
+            label:
+            - justify-self: start
+            - font-size: "14px"
+            - letter-spacing: "1.5px"
+            - text-transform: uppercase
+            - color: "rgba(255,255,255,0.6)"
+            value:
+            - justify-self: start
+            - align-self: end
+            - font-size: "52px"
+            - font-weight: "700"
+            - color: "#fff"
+
+      - type: "custom:button-card"
+        entity: sensor.calories_4_week_avg
+        show_name: false
+        show_icon: false
+        show_state: false
+        tap_action:
+          action: none
+        triggers_update: all
+        custom_fields:
+          label: "Calories 4 wk avg"
+          value: "[[[ const s=states['sensor.calories_4_week_avg']; const ok=s&&!isNaN(parseFloat(s.state)); const x=ok?parseFloat(s.state):null; const n=ok?Math.round(parseFloat(s.state)).toLocaleString('en-US'):'--'; const red=ok&&x>2000; const col=!ok?'#fff':(x<1700?'#fde047':(red?'#fca5a5':'#86efac')); return '<span style=\"color:'+col+(red?';font-weight:900':'')+'\">'+n+'</span><span style=\"font-size:20px;font-weight:500;opacity:.65;margin-left:6px\">kcal</span>'; ]]]"
+        styles:
+          card:
+          - background: "rgba(255,255,255,0.05)"
+          - border-radius: "20px"
+          - border: "1px solid rgba(255,255,255,0.08)"
+          - box-shadow: none
+          - padding: "18px 20px"
+          - height: "150px"
+          grid:
+          - grid-template-areas: "\"label\" \"value\""
+          - grid-template-rows: auto 1fr
+          - grid-template-columns: "1fr"
+          custom_fields:
+            label:
+            - justify-self: start
+            - font-size: "14px"
+            - letter-spacing: "1.5px"
+            - text-transform: uppercase
+            - color: "rgba(255,255,255,0.6)"
+            value:
+            - justify-self: start
+            - align-self: end
+            - font-size: "52px"
+            - font-weight: "700"
+            - color: "#fff"
+
+      - type: "custom:button-card"
+        entity: sensor.calories_today
+        show_name: false
+        show_icon: false
+        show_state: false
+        tap_action:
+          action: none
+        triggers_update: all
+        custom_fields:
+          label: "Calories goal (max)"
+          value: "[[[ return '<span style=\"color:rgba(255,255,255,0.9)\">2,000</span><span style=\"font-size:20px;font-weight:500;opacity:.65;margin-left:6px\">kcal</span>'; ]]]"
+        styles:
+          card:
+          - background: "rgba(255,255,255,0.05)"
+          - border-radius: "20px"
+          - border: "1px solid rgba(255,255,255,0.08)"
+          - box-shadow: none
+          - padding: "18px 20px"
+          - height: "150px"
+          grid:
+          - grid-template-areas: "\"label\" \"value\""
+          - grid-template-rows: auto 1fr
+          - grid-template-columns: "1fr"
+          custom_fields:
+            label:
+            - justify-self: start
+            - font-size: "14px"
+            - letter-spacing: "1.5px"
+            - text-transform: uppercase
+            - color: "rgba(255,255,255,0.6)"
+            value:
+            - justify-self: start
+            - align-self: end
+            - font-size: "52px"
+            - font-weight: "700"
+            - color: "#fff"
+  - type: grid
+    columns: 4
+    square: false
+    cards:
+      - type: "custom:button-card"
+        entity: sensor.protein_today
+        show_name: false
+        show_icon: false
+        show_state: false
+        tap_action:
+          action: none
+        triggers_update: all
+        custom_fields:
+          label: "Protein today"
+          value: "[[[ const s=states['sensor.protein_today']; const ok=s&&!isNaN(parseFloat(s.state)); const n=ok?(Math.round(parseFloat(s.state)).toLocaleString('en-US')):'--'; return '<span style=\"color:#86efac\">'+n+'</span><span style=\"font-size:20px;font-weight:500;opacity:.65;margin-left:6px\">g</span>'; ]]]"
+        styles:
+          card:
+          - background: "rgba(255,255,255,0.05)"
+          - border-radius: "20px"
+          - border: "1px solid rgba(255,255,255,0.08)"
+          - box-shadow: none
+          - padding: "18px 20px"
+          - height: "150px"
+          grid:
+          - grid-template-areas: "\"label\" \"value\""
+          - grid-template-rows: auto 1fr
+          - grid-template-columns: "1fr"
+          custom_fields:
+            label:
+            - justify-self: start
+            - font-size: "14px"
+            - letter-spacing: "1.5px"
+            - text-transform: uppercase
+            - color: "rgba(255,255,255,0.6)"
+            value:
+            - justify-self: start
+            - align-self: end
+            - font-size: "52px"
+            - font-weight: "700"
+            - color: "#fff"
+
+      - type: "custom:button-card"
+        entity: sensor.protein_1_week_avg
+        show_name: false
+        show_icon: false
+        show_state: false
+        tap_action:
+          action: none
+        triggers_update: all
+        custom_fields:
+          label: "Protein 1 wk avg"
+          value: "[[[ const s=states['sensor.protein_1_week_avg']; const ok=s&&!isNaN(parseFloat(s.state)); const n=ok?(Math.round(parseFloat(s.state)).toLocaleString('en-US')):'--'; return '<span style=\"color:#86efac\">'+n+'</span><span style=\"font-size:20px;font-weight:500;opacity:.65;margin-left:6px\">g</span>'; ]]]"
+        styles:
+          card:
+          - background: "rgba(255,255,255,0.05)"
+          - border-radius: "20px"
+          - border: "1px solid rgba(255,255,255,0.08)"
+          - box-shadow: none
+          - padding: "18px 20px"
+          - height: "150px"
+          grid:
+          - grid-template-areas: "\"label\" \"value\""
+          - grid-template-rows: auto 1fr
+          - grid-template-columns: "1fr"
+          custom_fields:
+            label:
+            - justify-self: start
+            - font-size: "14px"
+            - letter-spacing: "1.5px"
+            - text-transform: uppercase
+            - color: "rgba(255,255,255,0.6)"
+            value:
+            - justify-self: start
+            - align-self: end
+            - font-size: "52px"
+            - font-weight: "700"
+            - color: "#fff"
+
+      - type: "custom:button-card"
+        entity: sensor.protein_4_week_avg
+        show_name: false
+        show_icon: false
+        show_state: false
+        tap_action:
+          action: none
+        triggers_update: all
+        custom_fields:
+          label: "Protein 4 wk avg"
+          value: "[[[ const s=states['sensor.protein_4_week_avg']; const ok=s&&!isNaN(parseFloat(s.state)); const n=ok?(Math.round(parseFloat(s.state)).toLocaleString('en-US')):'--'; return '<span style=\"color:#86efac\">'+n+'</span><span style=\"font-size:20px;font-weight:500;opacity:.65;margin-left:6px\">g</span>'; ]]]"
+        styles:
+          card:
+          - background: "rgba(255,255,255,0.05)"
+          - border-radius: "20px"
+          - border: "1px solid rgba(255,255,255,0.08)"
+          - box-shadow: none
+          - padding: "18px 20px"
+          - height: "150px"
+          grid:
+          - grid-template-areas: "\"label\" \"value\""
+          - grid-template-rows: auto 1fr
+          - grid-template-columns: "1fr"
+          custom_fields:
+            label:
+            - justify-self: start
+            - font-size: "14px"
+            - letter-spacing: "1.5px"
+            - text-transform: uppercase
+            - color: "rgba(255,255,255,0.6)"
+            value:
+            - justify-self: start
+            - align-self: end
+            - font-size: "52px"
+            - font-weight: "700"
+            - color: "#fff"
+
+      - type: "custom:button-card"
+        entity: sensor.protein_today
+        show_name: false
+        show_icon: false
+        show_state: false
+        tap_action:
+          action: none
+        triggers_update: all
+        custom_fields:
+          label: "Protein goal"
+          value: "[[[ return '<span style=\"color:rgba(255,255,255,0.9)\">150</span><span style=\"font-size:20px;font-weight:500;opacity:.65;margin-left:6px\">g</span>'; ]]]"
+        styles:
+          card:
+          - background: "rgba(255,255,255,0.05)"
+          - border-radius: "20px"
+          - border: "1px solid rgba(255,255,255,0.08)"
+          - box-shadow: none
+          - padding: "18px 20px"
+          - height: "150px"
+          grid:
+          - grid-template-areas: "\"label\" \"value\""
+          - grid-template-rows: auto 1fr
+          - grid-template-columns: "1fr"
+          custom_fields:
+            label:
+            - justify-self: start
+            - font-size: "14px"
+            - letter-spacing: "1.5px"
+            - text-transform: uppercase
+            - color: "rgba(255,255,255,0.6)"
+            value:
+            - justify-self: start
+            - align-self: end
+            - font-size: "52px"
+            - font-weight: "700"
+            - color: "#fff"
+  - type: grid
+    columns: 4
+    square: false
+    cards:
+      - type: "custom:button-card"
+        entity: sensor.carbs_today
+        show_name: false
+        show_icon: false
+        show_state: false
+        tap_action:
+          action: none
+        triggers_update: all
+        custom_fields:
+          label: "Carbs today"
+          value: "[[[ const s=states['sensor.carbs_today']; const ok=s&&!isNaN(parseFloat(s.state)); const n=ok?(Math.round(parseFloat(s.state)).toLocaleString('en-US')):'--'; return '<span style=\"color:#86efac\">'+n+'</span><span style=\"font-size:20px;font-weight:500;opacity:.65;margin-left:6px\">g</span>'; ]]]"
+        styles:
+          card:
+          - background: "rgba(255,255,255,0.05)"
+          - border-radius: "20px"
+          - border: "1px solid rgba(255,255,255,0.08)"
+          - box-shadow: none
+          - padding: "18px 20px"
+          - height: "150px"
+          grid:
+          - grid-template-areas: "\"label\" \"value\""
+          - grid-template-rows: auto 1fr
+          - grid-template-columns: "1fr"
+          custom_fields:
+            label:
+            - justify-self: start
+            - font-size: "14px"
+            - letter-spacing: "1.5px"
+            - text-transform: uppercase
+            - color: "rgba(255,255,255,0.6)"
+            value:
+            - justify-self: start
+            - align-self: end
+            - font-size: "52px"
+            - font-weight: "700"
+            - color: "#fff"
+
+      - type: "custom:button-card"
+        entity: sensor.carbs_1_week_avg
+        show_name: false
+        show_icon: false
+        show_state: false
+        tap_action:
+          action: none
+        triggers_update: all
+        custom_fields:
+          label: "Carbs 1 wk avg"
+          value: "[[[ const s=states['sensor.carbs_1_week_avg']; const ok=s&&!isNaN(parseFloat(s.state)); const n=ok?(Math.round(parseFloat(s.state)).toLocaleString('en-US')):'--'; return '<span style=\"color:#86efac\">'+n+'</span><span style=\"font-size:20px;font-weight:500;opacity:.65;margin-left:6px\">g</span>'; ]]]"
+        styles:
+          card:
+          - background: "rgba(255,255,255,0.05)"
+          - border-radius: "20px"
+          - border: "1px solid rgba(255,255,255,0.08)"
+          - box-shadow: none
+          - padding: "18px 20px"
+          - height: "150px"
+          grid:
+          - grid-template-areas: "\"label\" \"value\""
+          - grid-template-rows: auto 1fr
+          - grid-template-columns: "1fr"
+          custom_fields:
+            label:
+            - justify-self: start
+            - font-size: "14px"
+            - letter-spacing: "1.5px"
+            - text-transform: uppercase
+            - color: "rgba(255,255,255,0.6)"
+            value:
+            - justify-self: start
+            - align-self: end
+            - font-size: "52px"
+            - font-weight: "700"
+            - color: "#fff"
+
+      - type: "custom:button-card"
+        entity: sensor.carbs_4_week_avg
+        show_name: false
+        show_icon: false
+        show_state: false
+        tap_action:
+          action: none
+        triggers_update: all
+        custom_fields:
+          label: "Carbs 4 wk avg"
+          value: "[[[ const s=states['sensor.carbs_4_week_avg']; const ok=s&&!isNaN(parseFloat(s.state)); const n=ok?(Math.round(parseFloat(s.state)).toLocaleString('en-US')):'--'; return '<span style=\"color:#86efac\">'+n+'</span><span style=\"font-size:20px;font-weight:500;opacity:.65;margin-left:6px\">g</span>'; ]]]"
+        styles:
+          card:
+          - background: "rgba(255,255,255,0.05)"
+          - border-radius: "20px"
+          - border: "1px solid rgba(255,255,255,0.08)"
+          - box-shadow: none
+          - padding: "18px 20px"
+          - height: "150px"
+          grid:
+          - grid-template-areas: "\"label\" \"value\""
+          - grid-template-rows: auto 1fr
+          - grid-template-columns: "1fr"
+          custom_fields:
+            label:
+            - justify-self: start
+            - font-size: "14px"
+            - letter-spacing: "1.5px"
+            - text-transform: uppercase
+            - color: "rgba(255,255,255,0.6)"
+            value:
+            - justify-self: start
+            - align-self: end
+            - font-size: "52px"
+            - font-weight: "700"
+            - color: "#fff"
+
+      - type: "custom:button-card"
+        entity: sensor.carbs_today
+        show_name: false
+        show_icon: false
+        show_state: false
+        tap_action:
+          action: none
+        triggers_update: all
+        custom_fields:
+          label: "Carbs goal"
+          value: "[[[ return '<span style=\"color:rgba(255,255,255,0.9)\">200</span><span style=\"font-size:20px;font-weight:500;opacity:.65;margin-left:6px\">g</span>'; ]]]"
+        styles:
+          card:
+          - background: "rgba(255,255,255,0.05)"
+          - border-radius: "20px"
+          - border: "1px solid rgba(255,255,255,0.08)"
+          - box-shadow: none
+          - padding: "18px 20px"
+          - height: "150px"
+          grid:
+          - grid-template-areas: "\"label\" \"value\""
+          - grid-template-rows: auto 1fr
+          - grid-template-columns: "1fr"
+          custom_fields:
+            label:
+            - justify-self: start
+            - font-size: "14px"
+            - letter-spacing: "1.5px"
+            - text-transform: uppercase
+            - color: "rgba(255,255,255,0.6)"
+            value:
+            - justify-self: start
+            - align-self: end
+            - font-size: "52px"
+            - font-weight: "700"
+            - color: "#fff"
+  - type: grid
+    columns: 4
+    square: false
+    cards:
+      - type: "custom:button-card"
+        entity: sensor.fat_today
+        show_name: false
+        show_icon: false
+        show_state: false
+        tap_action:
+          action: none
+        triggers_update: all
+        custom_fields:
+          label: "Fat today"
+          value: "[[[ const s=states['sensor.fat_today']; const ok=s&&!isNaN(parseFloat(s.state)); const n=ok?(Math.round(parseFloat(s.state)).toLocaleString('en-US')):'--'; return '<span style=\"color:#86efac\">'+n+'</span><span style=\"font-size:20px;font-weight:500;opacity:.65;margin-left:6px\">g</span>'; ]]]"
+        styles:
+          card:
+          - background: "rgba(255,255,255,0.05)"
+          - border-radius: "20px"
+          - border: "1px solid rgba(255,255,255,0.08)"
+          - box-shadow: none
+          - padding: "18px 20px"
+          - height: "150px"
+          grid:
+          - grid-template-areas: "\"label\" \"value\""
+          - grid-template-rows: auto 1fr
+          - grid-template-columns: "1fr"
+          custom_fields:
+            label:
+            - justify-self: start
+            - font-size: "14px"
+            - letter-spacing: "1.5px"
+            - text-transform: uppercase
+            - color: "rgba(255,255,255,0.6)"
+            value:
+            - justify-self: start
+            - align-self: end
+            - font-size: "52px"
+            - font-weight: "700"
+            - color: "#fff"
+
+      - type: "custom:button-card"
+        entity: sensor.fat_1_week_avg
+        show_name: false
+        show_icon: false
+        show_state: false
+        tap_action:
+          action: none
+        triggers_update: all
+        custom_fields:
+          label: "Fat 1 wk avg"
+          value: "[[[ const s=states['sensor.fat_1_week_avg']; const ok=s&&!isNaN(parseFloat(s.state)); const n=ok?(Math.round(parseFloat(s.state)).toLocaleString('en-US')):'--'; return '<span style=\"color:#86efac\">'+n+'</span><span style=\"font-size:20px;font-weight:500;opacity:.65;margin-left:6px\">g</span>'; ]]]"
+        styles:
+          card:
+          - background: "rgba(255,255,255,0.05)"
+          - border-radius: "20px"
+          - border: "1px solid rgba(255,255,255,0.08)"
+          - box-shadow: none
+          - padding: "18px 20px"
+          - height: "150px"
+          grid:
+          - grid-template-areas: "\"label\" \"value\""
+          - grid-template-rows: auto 1fr
+          - grid-template-columns: "1fr"
+          custom_fields:
+            label:
+            - justify-self: start
+            - font-size: "14px"
+            - letter-spacing: "1.5px"
+            - text-transform: uppercase
+            - color: "rgba(255,255,255,0.6)"
+            value:
+            - justify-self: start
+            - align-self: end
+            - font-size: "52px"
+            - font-weight: "700"
+            - color: "#fff"
+
+      - type: "custom:button-card"
+        entity: sensor.fat_4_week_avg
+        show_name: false
+        show_icon: false
+        show_state: false
+        tap_action:
+          action: none
+        triggers_update: all
+        custom_fields:
+          label: "Fat 4 wk avg"
+          value: "[[[ const s=states['sensor.fat_4_week_avg']; const ok=s&&!isNaN(parseFloat(s.state)); const n=ok?(Math.round(parseFloat(s.state)).toLocaleString('en-US')):'--'; return '<span style=\"color:#86efac\">'+n+'</span><span style=\"font-size:20px;font-weight:500;opacity:.65;margin-left:6px\">g</span>'; ]]]"
+        styles:
+          card:
+          - background: "rgba(255,255,255,0.05)"
+          - border-radius: "20px"
+          - border: "1px solid rgba(255,255,255,0.08)"
+          - box-shadow: none
+          - padding: "18px 20px"
+          - height: "150px"
+          grid:
+          - grid-template-areas: "\"label\" \"value\""
+          - grid-template-rows: auto 1fr
+          - grid-template-columns: "1fr"
+          custom_fields:
+            label:
+            - justify-self: start
+            - font-size: "14px"
+            - letter-spacing: "1.5px"
+            - text-transform: uppercase
+            - color: "rgba(255,255,255,0.6)"
+            value:
+            - justify-self: start
+            - align-self: end
+            - font-size: "52px"
+            - font-weight: "700"
+            - color: "#fff"
+
+      - type: "custom:button-card"
+        entity: sensor.fat_today
+        show_name: false
+        show_icon: false
+        show_state: false
+        tap_action:
+          action: none
+        triggers_update: all
+        custom_fields:
+          label: "Fat goal"
+          value: "[[[ return '<span style=\"color:rgba(255,255,255,0.9)\">70</span><span style=\"font-size:20px;font-weight:500;opacity:.65;margin-left:6px\">g</span>'; ]]]"
+        styles:
+          card:
+          - background: "rgba(255,255,255,0.05)"
+          - border-radius: "20px"
+          - border: "1px solid rgba(255,255,255,0.08)"
+          - box-shadow: none
+          - padding: "18px 20px"
+          - height: "150px"
+          grid:
+          - grid-template-areas: "\"label\" \"value\""
+          - grid-template-rows: auto 1fr
+          - grid-template-columns: "1fr"
+          custom_fields:
+            label:
+            - justify-self: start
+            - font-size: "14px"
+            - letter-spacing: "1.5px"
+            - text-transform: uppercase
+            - color: "rgba(255,255,255,0.6)"
+            value:
+            - justify-self: start
+            - align-self: end
+            - font-size: "52px"
+            - font-weight: "700"
+            - color: "#fff"
+  - type: grid
+    columns: 4
+    square: false
+    cards:
+      - type: "custom:button-card"
+        entity: sensor.fiber_today
+        show_name: false
+        show_icon: false
+        show_state: false
+        tap_action:
+          action: none
+        triggers_update: all
+        custom_fields:
+          label: "Fiber today"
+          value: "[[[ const s=states['sensor.fiber_today']; const ok=s&&!isNaN(parseFloat(s.state)); const n=ok?(Math.round(parseFloat(s.state)).toLocaleString('en-US')):'--'; return '<span style=\"color:#86efac\">'+n+'</span><span style=\"font-size:20px;font-weight:500;opacity:.65;margin-left:6px\">g</span>'; ]]]"
+        styles:
+          card:
+          - background: "rgba(255,255,255,0.05)"
+          - border-radius: "20px"
+          - border: "1px solid rgba(255,255,255,0.08)"
+          - box-shadow: none
+          - padding: "18px 20px"
+          - height: "150px"
+          grid:
+          - grid-template-areas: "\"label\" \"value\""
+          - grid-template-rows: auto 1fr
+          - grid-template-columns: "1fr"
+          custom_fields:
+            label:
+            - justify-self: start
+            - font-size: "14px"
+            - letter-spacing: "1.5px"
+            - text-transform: uppercase
+            - color: "rgba(255,255,255,0.6)"
+            value:
+            - justify-self: start
+            - align-self: end
+            - font-size: "52px"
+            - font-weight: "700"
+            - color: "#fff"
+
+      - type: "custom:button-card"
+        entity: sensor.fiber_1_week_avg
+        show_name: false
+        show_icon: false
+        show_state: false
+        tap_action:
+          action: none
+        triggers_update: all
+        custom_fields:
+          label: "Fiber 1 wk avg"
+          value: "[[[ const s=states['sensor.fiber_1_week_avg']; const ok=s&&!isNaN(parseFloat(s.state)); const n=ok?(Math.round(parseFloat(s.state)).toLocaleString('en-US')):'--'; return '<span style=\"color:#86efac\">'+n+'</span><span style=\"font-size:20px;font-weight:500;opacity:.65;margin-left:6px\">g</span>'; ]]]"
+        styles:
+          card:
+          - background: "rgba(255,255,255,0.05)"
+          - border-radius: "20px"
+          - border: "1px solid rgba(255,255,255,0.08)"
+          - box-shadow: none
+          - padding: "18px 20px"
+          - height: "150px"
+          grid:
+          - grid-template-areas: "\"label\" \"value\""
+          - grid-template-rows: auto 1fr
+          - grid-template-columns: "1fr"
+          custom_fields:
+            label:
+            - justify-self: start
+            - font-size: "14px"
+            - letter-spacing: "1.5px"
+            - text-transform: uppercase
+            - color: "rgba(255,255,255,0.6)"
+            value:
+            - justify-self: start
+            - align-self: end
+            - font-size: "52px"
+            - font-weight: "700"
+            - color: "#fff"
+
+      - type: "custom:button-card"
+        entity: sensor.fiber_4_week_avg
+        show_name: false
+        show_icon: false
+        show_state: false
+        tap_action:
+          action: none
+        triggers_update: all
+        custom_fields:
+          label: "Fiber 4 wk avg"
+          value: "[[[ const s=states['sensor.fiber_4_week_avg']; const ok=s&&!isNaN(parseFloat(s.state)); const n=ok?(Math.round(parseFloat(s.state)).toLocaleString('en-US')):'--'; return '<span style=\"color:#86efac\">'+n+'</span><span style=\"font-size:20px;font-weight:500;opacity:.65;margin-left:6px\">g</span>'; ]]]"
+        styles:
+          card:
+          - background: "rgba(255,255,255,0.05)"
+          - border-radius: "20px"
+          - border: "1px solid rgba(255,255,255,0.08)"
+          - box-shadow: none
+          - padding: "18px 20px"
+          - height: "150px"
+          grid:
+          - grid-template-areas: "\"label\" \"value\""
+          - grid-template-rows: auto 1fr
+          - grid-template-columns: "1fr"
+          custom_fields:
+            label:
+            - justify-self: start
+            - font-size: "14px"
+            - letter-spacing: "1.5px"
+            - text-transform: uppercase
+            - color: "rgba(255,255,255,0.6)"
+            value:
+            - justify-self: start
+            - align-self: end
+            - font-size: "52px"
+            - font-weight: "700"
+            - color: "#fff"
+
+      - type: "custom:button-card"
+        entity: sensor.fiber_today
+        show_name: false
+        show_icon: false
+        show_state: false
+        tap_action:
+          action: none
+        triggers_update: all
+        custom_fields:
+          label: "Fiber goal"
+          value: "[[[ return '<span style=\"color:rgba(255,255,255,0.9)\">30</span><span style=\"font-size:20px;font-weight:500;opacity:.65;margin-left:6px\">g</span>'; ]]]"
+        styles:
+          card:
+          - background: "rgba(255,255,255,0.05)"
+          - border-radius: "20px"
+          - border: "1px solid rgba(255,255,255,0.08)"
+          - box-shadow: none
+          - padding: "18px 20px"
+          - height: "150px"
+          grid:
+          - grid-template-areas: "\"label\" \"value\""
+          - grid-template-rows: auto 1fr
+          - grid-template-columns: "1fr"
+          custom_fields:
+            label:
+            - justify-self: start
+            - font-size: "14px"
+            - letter-spacing: "1.5px"
+            - text-transform: uppercase
+            - color: "rgba(255,255,255,0.6)"
+            value:
+            - justify-self: start
+            - align-self: end
+            - font-size: "52px"
+            - font-weight: "700"
+            - color: "#fff"
+  - type: grid
+    columns: 4
+    square: false
+    cards:
+      - type: "custom:button-card"
+        entity: sensor.sodium_today
+        show_name: false
+        show_icon: false
+        show_state: false
+        tap_action:
+          action: none
+        triggers_update: all
+        custom_fields:
+          label: "Sodium today"
+          value: "[[[ const s=states['sensor.sodium_today']; const ok=s&&!isNaN(parseFloat(s.state)); const n=ok?(Math.round(parseFloat(s.state)).toLocaleString('en-US')):'--'; return '<span style=\"color:#86efac\">'+n+'</span><span style=\"font-size:20px;font-weight:500;opacity:.65;margin-left:6px\">mg</span>'; ]]]"
+        styles:
+          card:
+          - background: "rgba(255,255,255,0.05)"
+          - border-radius: "20px"
+          - border: "1px solid rgba(255,255,255,0.08)"
+          - box-shadow: none
+          - padding: "18px 20px"
+          - height: "150px"
+          grid:
+          - grid-template-areas: "\"label\" \"value\""
+          - grid-template-rows: auto 1fr
+          - grid-template-columns: "1fr"
+          custom_fields:
+            label:
+            - justify-self: start
+            - font-size: "14px"
+            - letter-spacing: "1.5px"
+            - text-transform: uppercase
+            - color: "rgba(255,255,255,0.6)"
+            value:
+            - justify-self: start
+            - align-self: end
+            - font-size: "52px"
+            - font-weight: "700"
+            - color: "#fff"
+
+      - type: "custom:button-card"
+        entity: sensor.sodium_1_week_avg
+        show_name: false
+        show_icon: false
+        show_state: false
+        tap_action:
+          action: none
+        triggers_update: all
+        custom_fields:
+          label: "Sodium 1 wk avg"
+          value: "[[[ const s=states['sensor.sodium_1_week_avg']; const ok=s&&!isNaN(parseFloat(s.state)); const n=ok?(Math.round(parseFloat(s.state)).toLocaleString('en-US')):'--'; return '<span style=\"color:#86efac\">'+n+'</span><span style=\"font-size:20px;font-weight:500;opacity:.65;margin-left:6px\">mg</span>'; ]]]"
+        styles:
+          card:
+          - background: "rgba(255,255,255,0.05)"
+          - border-radius: "20px"
+          - border: "1px solid rgba(255,255,255,0.08)"
+          - box-shadow: none
+          - padding: "18px 20px"
+          - height: "150px"
+          grid:
+          - grid-template-areas: "\"label\" \"value\""
+          - grid-template-rows: auto 1fr
+          - grid-template-columns: "1fr"
+          custom_fields:
+            label:
+            - justify-self: start
+            - font-size: "14px"
+            - letter-spacing: "1.5px"
+            - text-transform: uppercase
+            - color: "rgba(255,255,255,0.6)"
+            value:
+            - justify-self: start
+            - align-self: end
+            - font-size: "52px"
+            - font-weight: "700"
+            - color: "#fff"
+
+      - type: "custom:button-card"
+        entity: sensor.sodium_4_week_avg
+        show_name: false
+        show_icon: false
+        show_state: false
+        tap_action:
+          action: none
+        triggers_update: all
+        custom_fields:
+          label: "Sodium 4 wk avg"
+          value: "[[[ const s=states['sensor.sodium_4_week_avg']; const ok=s&&!isNaN(parseFloat(s.state)); const n=ok?(Math.round(parseFloat(s.state)).toLocaleString('en-US')):'--'; return '<span style=\"color:#86efac\">'+n+'</span><span style=\"font-size:20px;font-weight:500;opacity:.65;margin-left:6px\">mg</span>'; ]]]"
+        styles:
+          card:
+          - background: "rgba(255,255,255,0.05)"
+          - border-radius: "20px"
+          - border: "1px solid rgba(255,255,255,0.08)"
+          - box-shadow: none
+          - padding: "18px 20px"
+          - height: "150px"
+          grid:
+          - grid-template-areas: "\"label\" \"value\""
+          - grid-template-rows: auto 1fr
+          - grid-template-columns: "1fr"
+          custom_fields:
+            label:
+            - justify-self: start
+            - font-size: "14px"
+            - letter-spacing: "1.5px"
+            - text-transform: uppercase
+            - color: "rgba(255,255,255,0.6)"
+            value:
+            - justify-self: start
+            - align-self: end
+            - font-size: "52px"
+            - font-weight: "700"
+            - color: "#fff"
+
+      - type: "custom:button-card"
+        entity: sensor.sodium_today
+        show_name: false
+        show_icon: false
+        show_state: false
+        tap_action:
+          action: none
+        triggers_update: all
+        custom_fields:
+          label: "Sodium goal"
+          value: "[[[ return '<span style=\"color:rgba(255,255,255,0.9)\">2,300</span><span style=\"font-size:20px;font-weight:500;opacity:.65;margin-left:6px\">mg</span>'; ]]]"
+        styles:
+          card:
+          - background: "rgba(255,255,255,0.05)"
+          - border-radius: "20px"
+          - border: "1px solid rgba(255,255,255,0.08)"
+          - box-shadow: none
+          - padding: "18px 20px"
+          - height: "150px"
+          grid:
+          - grid-template-areas: "\"label\" \"value\""
+          - grid-template-rows: auto 1fr
+          - grid-template-columns: "1fr"
+          custom_fields:
+            label:
+            - justify-self: start
+            - font-size: "14px"
+            - letter-spacing: "1.5px"
+            - text-transform: uppercase
+            - color: "rgba(255,255,255,0.6)"
+            value:
+            - justify-self: start
+            - align-self: end
+            - font-size: "52px"
+            - font-weight: "700"
+            - color: "#fff"

@@ -1,0 +1,216 @@
+# HOME tab (view). Needs: button-card + card-mod (HACS), and the "calendar_leaf" template from button-card-templates.yaml.
+# Left: thermostat dial (climate entity), weather forecast card, and a clickable house map that shows which room lights are on.
+# Right/bottom: TODAY and TOMORROW calendar leaves.
+# Things you must change: climate.entryway_thermostat, weather.home, the room list in the house map (names and light/switch ids),
+# input_boolean.away (create it), and the two calendar helpers below.
+# CALENDAR HELPERS: input_text.today_calendar_feed and input_text.tomorrow_calendar_feed hold the day's events, one per line.
+# An input_text can only hold 255 characters, so keep the lines short. Fill them with your own automation (e.g. from calendar.get_events).
+title: Home
+path: home
+icon: "mdi:home"
+type: panel
+background: "radial-gradient(circle at 50% 30%, #121a2c 0%, #070a12 75%)"
+cards:
+- type: vertical-stack
+  cards:
+  - type: horizontal-stack
+    cards:
+    - type: vertical-stack
+      cards:
+      - type: "custom:button-card"
+        show_name: false
+        show_icon: false
+        show_state: false
+        triggers_update: all
+        styles:
+          card:
+          - background: transparent
+          - border: none
+          - box-shadow: none
+          - padding: 0
+          - height: "calc((100vh - 64px) * 0.33)"
+          grid:
+          - grid-template-areas: "\"scene\""
+          - grid-template-columns: "1fr"
+          - grid-template-rows: "1fr"
+          custom_fields:
+            scene:
+            - width: "100%"
+            - height: "100%"
+        custom_fields:
+          scene: |-
+            [[[
+            const FONT = "font-family: Roboto, sans-serif;";
+            const a = entity.attributes || {};
+            const cur = typeof a.current_temperature === 'number' ? a.current_temperature : NaN;
+            const tgt = typeof a.temperature === 'number' ? a.temperature : NaN;
+            const mn = typeof a.min_temp === 'number' ? a.min_temp : 10;
+            const mx = typeof a.max_temp === 'number' ? a.max_temp : 32;
+            const act = (a.hvac_action || (entity.state === 'off' ? 'off' : 'idle'));
+            const col = act === 'heating' ? '#ff8a3d' : (act === 'cooling' ? '#4aa8ff' : '#8fa0ba');
+            const P = (cx, cy, ang, r) => [cx + r * Math.sin(ang * Math.PI / 180), cy - r * Math.cos(ang * Math.PI / 180)];
+            const arc = (cx, cy, r, a1, a2) => {
+              const p1 = P(cx, cy, a1, r);
+              const p2 = P(cx, cy, a2, r);
+              const large = (a2 - a1) > 180 ? 1 : 0;
+              return `M${p1[0].toFixed(1)} ${p1[1].toFixed(1)} A${r} ${r} 0 ${large} 1 ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+            };
+            const f = (v) => Math.max(0, Math.min(1, (v - mn) / (mx - mn)));
+            const A0 = -135;
+            const SW = 270;
+            const cx = 140;
+            const cy = 125;
+            const r = 100;
+            let o = `<svg viewBox="0 0 400 250" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" style="display:block;overflow:visible">`;
+            o += `<defs><filter id="tg" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter></defs>`;
+            o += `<circle cx="${cx}" cy="${cy}" r="${r + 16}" fill="#141a28" stroke="#9aa6ba" stroke-width="4"/>`;
+            o += `<path d="${arc(cx, cy, r, A0, A0 + SW)}" fill="none" stroke="#1b2335" stroke-width="16" stroke-linecap="round"/>`;
+            if (!isNaN(cur) && f(cur) > 0.01) {
+              if (act !== 'idle' && act !== 'off') { o += `<path d="${arc(cx, cy, r, A0, A0 + SW * f(cur))}" fill="none" stroke="${col}" stroke-width="16" stroke-linecap="round" filter="url(#tg)" opacity="0.8"/>`; }
+              o += `<path d="${arc(cx, cy, r, A0, A0 + SW * f(cur))}" fill="none" stroke="${col}" stroke-width="16" stroke-linecap="round"/>`;
+            }
+            if (!isNaN(tgt)) {
+              const p = P(cx, cy, A0 + SW * f(tgt), r);
+              o += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="11" fill="#ffffff" stroke="${col}" stroke-width="4"/>`;
+            }
+            o += `<circle cx="${cx}" cy="${cy}" r="${r - 22}" fill="#0a0f1a" stroke="#2a3448" stroke-width="2"/>`;
+            o += `<text x="${cx}" y="${cy - 36}" text-anchor="middle" font-size="14" letter-spacing="3" fill="#8fa0ba" style="${FONT}">ENTRYWAY</text>`;
+            o += `<text x="${cx}" y="${cy + 18}" text-anchor="middle" font-size="50" font-weight="700" fill="#ffffff" style="${FONT}">${isNaN(cur) ? '--' : cur.toFixed(1)}°</text>`;
+            o += `<text x="${cx}" y="${cy + 48}" text-anchor="middle" font-size="16" font-weight="700" letter-spacing="3" fill="${col}" style="${FONT}">${String(act).toUpperCase()}</text>`;
+            o += `<text x="300" y="70" font-size="14" letter-spacing="2" fill="#8fa0ba" style="${FONT}">TARGET</text>`;
+            o += `<text x="300" y="112" font-size="40" font-weight="700" fill="#ffffff" style="${FONT}">${isNaN(tgt) ? '--' : tgt.toFixed(1)}°</text>`;
+            if (typeof a.current_humidity === 'number') {
+              o += `<path d="M312 150 q-16 22 -16 34 a16 16 0 0 0 32 0 q0 -12 -16 -34z" fill="#4aa8ff"/>`;
+              o += `<text x="340" y="184" font-size="26" font-weight="700" fill="#ffffff" style="${FONT}">${Math.round(a.current_humidity)}%</text>`;
+            }
+            o += `</svg>`;
+            return o;
+            ]]]
+        entity: climate.entryway_thermostat
+        tap_action:
+          action: more-info
+      - type: weather-forecast
+        entity: weather.home
+        forecast_type: daily
+        show_current: true
+        show_forecast: true
+        card_mod:
+          style: |-
+            ha-card {
+              background: linear-gradient(160deg, rgba(56,189,248,.20), #070b13 70%);
+              border: 2px solid rgba(56,189,248,.65);
+              border-radius: 40px;
+              box-shadow: 0 0 24px rgba(56,189,248,.25);
+              color: #ffffff;
+            }
+            ha-card * { color: #ffffff; }
+
+            ha-card { height: calc((100vh - 64px) * 0.26 + 14px) !important; box-sizing: border-box; }
+
+            /* bigger text: 30% on tall screens, steps down on shorter ones so nothing is cut off */
+            ha-card { padding: 6px 0 !important; }
+            .forecast-image-icon { height: 34px !important; }
+            .forecast-item { padding-top: 2px !important; padding-bottom: 0 !important; }
+            .content, .forecast { zoom: 1.3; }
+            @media (max-height: 904px) { .content, .forecast { zoom: 1.22; } }
+            @media (max-height: 859px) { .content, .forecast { zoom: 1.18; } }
+            @media (max-height: 819px) { .content, .forecast { zoom: 1.10; } }
+            @media (max-height: 779px) { .content, .forecast { zoom: 1.03; } }
+            @media (max-height: 739px) { .content, .forecast { zoom: 1; } }
+        name: Your City
+    - type: "custom:button-card"
+      show_name: false
+      show_icon: false
+      show_state: false
+      triggers_update: all
+      styles:
+        card:
+        - background: transparent
+        - border: none
+        - box-shadow: none
+        - padding: 0
+        - height: "calc((100vh - 64px) * 0.59 + 8px)"
+        grid:
+        - grid-template-areas: "\"scene\""
+        - grid-template-columns: "1fr"
+        - grid-template-rows: "1fr"
+        custom_fields:
+          scene:
+          - width: "100%"
+          - height: "100%"
+      custom_fields:
+        scene: |-
+          [[[
+          const FONT = "font-family: Roboto, sans-serif;";
+          const st = (id) => (states[id] ? states[id].state : 'unavailable');
+          const isOn = (id) => st(id) === 'on';
+          const rooms = [
+            { n: "Bedroom 1", x: 40, y: 112, w: 170, h: 92, ids: ['switch.bedroom_1'] },
+            { n: "Bedroom 2", x: 210, y: 112, w: 170, h: 92, ids: ['switch.bedroom_2_lamp', 'light.bedroom_2_bed'] },
+            { n: 'Living room', x: 40, y: 204, w: 120, h: 92, ids: ['light.computer_desk', 'light.tv_backlight'] },
+            { n: 'Kitchen', x: 160, y: 204, w: 100, h: 92, ids: ['switch.kitchen_island', 'switch.kitchen_sink'] },
+            { n: 'Entry', x: 260, y: 204, w: 50, h: 92, ids: ['switch.front_door'] },
+            { n: 'Garage', x: 310, y: 204, w: 70, h: 92, ids: ['light.driveway_floodlight'] },
+            { n: 'Basement', x: 40, y: 306, w: 340, h: 80, ids: ['light.basement'] }
+          ];
+          const away = isOn('input_boolean.away');
+          let o = `<svg viewBox="0 0 420 400" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" style="display:block;overflow:visible">`;
+          o += `<defs><filter id="hg" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8"/></filter></defs>`;
+          o += `<rect x="10" y="296" width="400" height="100" rx="14" fill="#2a1d14" opacity="0.55"/>`;
+          o += `<rect x="12" y="292" width="396" height="8" rx="4" fill="#3a7d44"/>`;
+          o += `<rect x="318" y="40" width="22" height="56" rx="3" fill="#3a2d55" stroke="#6b4fa0" stroke-width="2"/>`;
+          o += `<polygon points="26,112 210,18 394,112" fill="#2b2140" stroke="#8b6fd0" stroke-width="4" stroke-linejoin="round"/>`;
+          rooms.forEach((rm) => {
+            const lit = rm.ids.some((i) => isOn(i));
+            const cx = rm.x + rm.w / 2;
+            if (lit) { o += `<rect x="${rm.x + 6}" y="${rm.y + 6}" width="${rm.w - 12}" height="${rm.h - 12}" rx="10" fill="#ffd34e" opacity="0.55" filter="url(#hg)"/>`; }
+            o += `<rect x="${rm.x}" y="${rm.y}" width="${rm.w}" height="${rm.h}" rx="10" fill="${lit ? '#4a3a12' : '#0f1626'}" stroke="${lit ? '#ffd34e' : '#3b475c'}" stroke-width="${lit ? 3 : 2}"/>`;
+            const fs = rm.w < 80 ? 12 : 15;
+            o += `<text x="${cx}" y="${rm.y + 24}" text-anchor="middle" font-size="${fs}" font-weight="700" fill="${lit ? '#fff3b0' : '#8fa0ba'}" style="${FONT}">${rm.n}</text>`;
+            const n = rm.ids.length;
+            rm.ids.forEach((id, i) => {
+              const dx = cx + (i - (n - 1) / 2) * 30;
+              const dy = rm.y + rm.h - 28;
+              const on = isOn(id);
+              if (on) { o += `<circle cx="${dx}" cy="${dy}" r="14" fill="#ffd34e" opacity="0.6" filter="url(#hg)"/>`; }
+              o += `<circle cx="${dx}" cy="${dy}" r="8" fill="${on ? '#fff3b0' : '#1b2335'}" stroke="${on ? '#ffd34e' : '#3b475c'}" stroke-width="2"/>`;
+            });
+          });
+          if (away) {
+            o += `<rect x="160" y="66" width="100" height="30" rx="15" fill="#ff5252"/>`;
+            o += `<text x="210" y="87" text-anchor="middle" font-size="17" font-weight="700" fill="#0a0f1a" style="${FONT}">AWAY</text>`;
+          } else {
+            o += `<text x="210" y="88" text-anchor="middle" font-size="17" font-weight="700" letter-spacing="3" fill="#3ddc84" style="${FONT}">HOME</text>`;
+          }
+          o += `</svg>`;
+          return o;
+          ]]]
+      tap_action:
+        action: navigate
+        navigation_path: "/home-control/lights"
+  - type: horizontal-stack
+    cards:
+    - type: "custom:button-card"
+      template: calendar_leaf
+      entity: input_text.today_calendar_feed
+      variables:
+        label: TODAY
+        offset: 0
+        color: "#ef4444"
+      tap_action:
+        action: none
+      styles:
+        card:
+        - height: "calc((100vh - 64px) * 0.37 - 8px)"
+    - type: "custom:button-card"
+      template: calendar_leaf
+      entity: input_text.tomorrow_calendar_feed
+      variables:
+        label: TOMORROW
+        offset: 1
+        color: "#38bdf8"
+      tap_action:
+        action: none
+      styles:
+        card:
+        - height: "calc((100vh - 64px) * 0.37 - 8px)"

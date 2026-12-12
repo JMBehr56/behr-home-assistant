@@ -1,0 +1,260 @@
+# STATUS tab (view). Needs: button-card (HACS).
+# Top row: three water-leak sensor tiles (green DRY, red LEAK!, grey OFFLINE) with battery %.
+#   Change binary_sensor.<room>_leak_sensor_flood and sensor.<room>_leak_sensor_battery to your own sensors (I use Shelly Flood).
+# Bottom: three speed-test dials (Ookla Speedtest integration) and four printer toner/drum gauges (IPP integration for a colour laser printer).
+#   Change the PR prefix and the four toner/drum entity ids to match your printer's sensors, and the sensor.ookla_speedtest_* ids if yours differ.
+title: Status
+path: status
+icon: "mdi:home-analytics"
+type: panel
+background: "radial-gradient(circle at 50% 30%, #121a2c 0%, #070a12 75%)"
+cards:
+- type: vertical-stack
+  cards:
+  - type: grid
+    columns: 3
+    square: false
+    cards:
+    - type: "custom:button-card"
+      entity: binary_sensor.furnace_room_leak_sensor_flood
+      name: Furnace Room
+      icon: "mdi:water"
+      show_state: false
+      show_label: true
+      tap_action:
+        action: more-info
+      label: "[[[ const b = parseFloat(states['sensor.furnace_room_leak_sensor_battery'].state); const bt = isNaN(b) ? 'battery ?' : 'battery ' + Math.round(b) + '%'; return (entity.state === 'on' ? 'LEAK!' : (entity.state === 'off' ? 'DRY' : 'OFFLINE')) + ' · ' + bt; ]]]"
+      styles:
+        card:
+        - height: "90px"
+        - border-radius: "14px"
+        - background: "#16a34a"
+        - color: "#fff"
+        - border: none
+        name:
+        - font-size: "20px"
+        - font-weight: "700"
+        - justify-self: start
+        - align-self: end
+        label:
+        - font-size: "16px"
+        - justify-self: start
+        - align-self: start
+        icon:
+        - color: "#fff"
+        grid:
+        - grid-template-areas: "\"i n\" \"i l\""
+        - grid-template-columns: "60px 1fr"
+        - grid-template-rows: "1fr 1fr"
+        - align-items: center
+      state:
+      - value: "on"
+        icon: "mdi:water-alert"
+        styles:
+          card:
+          - background: "#c62828"
+      - value: unavailable
+        styles:
+          card:
+          - background: "#6b7280"
+      size: "34px"
+    - type: "custom:button-card"
+      entity: binary_sensor.laundry_room_leak_sensor_flood
+      name: Laundry Room
+      icon: "mdi:water"
+      show_state: false
+      show_label: true
+      tap_action:
+        action: more-info
+      label: "[[[ const b = parseFloat(states['sensor.laundry_room_leak_sensor_battery'].state); const bt = isNaN(b) ? 'battery ?' : 'battery ' + Math.round(b) + '%'; return (entity.state === 'on' ? 'LEAK!' : (entity.state === 'off' ? 'DRY' : 'OFFLINE')) + ' · ' + bt; ]]]"
+      styles:
+        card:
+        - height: "90px"
+        - border-radius: "14px"
+        - background: "#16a34a"
+        - color: "#fff"
+        - border: none
+        name:
+        - font-size: "20px"
+        - font-weight: "700"
+        - justify-self: start
+        - align-self: end
+        label:
+        - font-size: "16px"
+        - justify-self: start
+        - align-self: start
+        icon:
+        - color: "#fff"
+        grid:
+        - grid-template-areas: "\"i n\" \"i l\""
+        - grid-template-columns: "60px 1fr"
+        - grid-template-rows: "1fr 1fr"
+        - align-items: center
+      state:
+      - value: "on"
+        icon: "mdi:water-alert"
+        styles:
+          card:
+          - background: "#c62828"
+      - value: unavailable
+        styles:
+          card:
+          - background: "#6b7280"
+      size: "34px"
+    - type: "custom:button-card"
+      entity: binary_sensor.kitchen_sink_leak_sensor_flood
+      name: Kitchen Sink
+      icon: "mdi:water"
+      show_state: false
+      show_label: true
+      tap_action:
+        action: more-info
+      label: "[[[ const b = parseFloat(states['sensor.kitchen_sink_leak_sensor_battery'].state); const bt = isNaN(b) ? 'battery ?' : 'battery ' + Math.round(b) + '%'; return (entity.state === 'on' ? 'LEAK!' : (entity.state === 'off' ? 'DRY' : 'OFFLINE')) + ' · ' + bt; ]]]"
+      styles:
+        card:
+        - height: "90px"
+        - border-radius: "14px"
+        - background: "#16a34a"
+        - color: "#fff"
+        - border: none
+        name:
+        - font-size: "20px"
+        - font-weight: "700"
+        - justify-self: start
+        - align-self: end
+        label:
+        - font-size: "16px"
+        - justify-self: start
+        - align-self: start
+        icon:
+        - color: "#fff"
+        grid:
+        - grid-template-areas: "\"i n\" \"i l\""
+        - grid-template-columns: "60px 1fr"
+        - grid-template-rows: "1fr 1fr"
+        - align-items: center
+      state:
+      - value: "on"
+        icon: "mdi:water-alert"
+        styles:
+          card:
+          - background: "#c62828"
+      - value: unavailable
+        styles:
+          card:
+          - background: "#6b7280"
+      size: "34px"
+  - type: "custom:button-card"
+    show_name: false
+    show_icon: false
+    show_state: false
+    triggers_update: all
+    tap_action:
+      action: none
+    styles:
+      card:
+      - background: transparent
+      - border: none
+      - box-shadow: none
+      - padding: 0
+      - height: "calc(100vh - 64px - 110px)"
+      grid:
+      - grid-template-areas: "\"scene\""
+      - grid-template-columns: "1fr"
+      - grid-template-rows: "1fr"
+      custom_fields:
+        scene:
+        - width: "100%"
+        - height: "100%"
+    custom_fields:
+      scene: |-
+        [[[
+          const num = (id) => { const s = states[id]; return s ? parseFloat(s.state) : NaN; };
+          const clamp = (v) => Math.max(0, Math.min(1, v));
+          const P = (cx, cy, a, r) => [cx + r * Math.sin(a * Math.PI / 180), cy - r * Math.cos(a * Math.PI / 180)];
+          const arc = (cx, cy, r, a1, a2) => {
+            const p1 = P(cx, cy, a1, r);
+            const p2 = P(cx, cy, a2, r);
+            const large = (a2 - a1) > 180 ? 1 : 0;
+            return `M${p1[0].toFixed(1)} ${p1[1].toFixed(1)} A${r} ${r} 0 ${large} 1 ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+          };
+          const A0 = -135;
+          const SW = 270;
+          const FONT = "font-family: Roboto, sans-serif;";
+
+          const dial = (cx, cy, r, id, max, label, unit, zones, dec) => {
+            const v = num(id);
+            const ok = !isNaN(v);
+            const ang = A0 + SW * clamp(ok ? v / max : 0);
+            let o = '';
+            o += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#1b2335" stroke="#9aa6ba" stroke-width="8"/>`;
+            o += `<circle cx="${cx}" cy="${cy}" r="${r - 12}" fill="#070b13" stroke="#3b475c" stroke-width="2"/>`;
+            zones.forEach((z) => {
+              o += `<path d="${arc(cx, cy, r - 30, A0 + SW * z[0], A0 + SW * z[1])}" fill="none" stroke="${z[2]}" stroke-width="12" opacity="0.9"/>`;
+            });
+            for (let i = 0; i <= 10; i++) {
+              const a = A0 + 27 * i;
+              const major = (i % 2 === 0);
+              const p1 = P(cx, cy, a, r - 42);
+              const p2 = P(cx, cy, a, r - (major ? 62 : 54));
+              o += `<line x1="${p1[0].toFixed(1)}" y1="${p1[1].toFixed(1)}" x2="${p2[0].toFixed(1)}" y2="${p2[1].toFixed(1)}" stroke="#dbe3f0" stroke-width="${major ? 3 : 1.5}" stroke-linecap="round"/>`;
+              if (major) {
+                const t = P(cx, cy, a, r - 80);
+                o += `<text x="${t[0].toFixed(1)}" y="${t[1].toFixed(1)}" text-anchor="middle" dominant-baseline="middle" font-size="15" fill="#8fa0ba" style="${FONT}">${Math.round(max * i / 10)}</text>`;
+              }
+            }
+            o += `<g style="transform: rotate(${ang}deg); transform-origin: ${cx}px ${cy}px; transition: transform 1.2s ease-out;"><polygon points="${cx - 6},${cy + 22} ${cx + 6},${cy + 22} ${cx + 2},${cy - (r - 48)} ${cx - 2},${cy - (r - 48)}" fill="#ff4d3d"/></g>`;
+            o += `<circle cx="${cx}" cy="${cy}" r="15" fill="#cfd8e6"/>`;
+            o += `<circle cx="${cx}" cy="${cy}" r="6" fill="#1b2335"/>`;
+            o += `<text x="${cx}" y="${cy + 78}" text-anchor="middle" font-size="34" font-weight="700" fill="#ffffff" style="${FONT}">${ok ? v.toFixed(dec) : '--'}</text>`;
+            o += `<text x="${cx}" y="${cy + 102}" text-anchor="middle" font-size="16" fill="#8fa0ba" style="${FONT}">${unit}</text>`;
+            o += `<text x="${cx}" y="${cy + r + 40}" text-anchor="middle" font-size="26" font-weight="600" fill="#e6ecf5" style="${FONT}">${label}</text>`;
+            return o;
+          };
+
+          const cart = (cx, y, name, color, tonerId, drumId) => {
+            const pct = num(tonerId);
+            const ok = !isNaN(pct);
+            const low = ok && pct <= 15;
+            const edge = low ? '#ff5a4f' : color;
+            const x = cx - 120;
+            const w = 74;
+            const h = 130;
+            const fh = ok ? (h - 20) * clamp(pct / 100) : 0;
+            let o = '';
+            o += `<rect x="${x + 14}" y="${y}" width="${w - 28}" height="12" rx="3" fill="#6b778c"/>`;
+            o += `<rect x="${x}" y="${y + 10}" width="${w}" height="${h}" rx="12" fill="#0a0f1a" stroke="${edge}" stroke-width="4"/>`;
+            o += `<rect x="${x + 8}" y="${ok ? y + h - fh : y + 20}" width="${w - 16}" height="${ok ? fh : h - 20}" rx="6" fill="${color}" opacity="${ok ? 1 : 0.22}"/>`;
+            o += `<text x="${x + w + 18}" y="${y + 62}" font-size="40" font-weight="700" fill="${low ? '#ff5a4f' : '#ffffff'}" style="${FONT}">${ok ? Math.round(pct) + '%' : '--'}</text>`;
+            o += `<text x="${x + w + 18}" y="${y + 90}" font-size="20" font-weight="700" fill="${color}" style="${FONT}">${name} toner</text>`;
+            const d = num(drumId);
+            const dok = !isNaN(d);
+            const dcol = !dok ? '#555' : (d <= 15 ? '#ff5a4f' : (d <= 40 ? '#f5b82e' : '#3ddc84'));
+            const by = y + h + 34;
+            o += `<rect x="${x}" y="${by}" width="240" height="12" rx="6" fill="#1b2335"/>`;
+            o += `<rect x="${x}" y="${by}" width="${dok ? 240 * clamp(d / 100) : 0}" height="12" rx="6" fill="${dcol}"/>`;
+            o += `<text x="${x}" y="${by + 32}" font-size="16" fill="#8fa0ba" style="${FONT}">${name} drum ${dok ? Math.round(d) + '%' : '--'}</text>`;
+            return o;
+          };
+
+          const good = [[0, 0.1, '#e5483b'], [0.1, 0.25, '#f5b82e'], [0.25, 1, '#3ddc84']];
+          const lowIsGood = [[0, 0.3, '#3ddc84'], [0.3, 0.6, '#f5b82e'], [0.6, 1, '#e5483b']];
+
+          // CHANGE THESE to your printer's sensor ids (find them in Developer tools > States, search "toner")
+          const PR = 'sensor.your_printer_';
+          const carts = [
+            ['Black', '#7b8494', PR + 'black_toner_cartridge', PR + 'black_drum_cartridge'],
+            ['Cyan', '#22d3ee', PR + 'cyan_toner_cartridge', PR + 'cyan_drum_cartridge'],
+            ['Magenta', '#ec4899', PR + 'magenta_toner_cartridge', PR + 'magenta_drum_cartridge'],
+            ['Yellow', '#facc15', PR + 'yellow_toner_cartridge', PR + 'yellow_drum_cartridge']
+          ];
+
+          let svg = '<svg viewBox="0 0 1200 640" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" style="display:block">';
+          svg += dial(200, 190, 150, 'sensor.ookla_speedtest_download', 500, 'Download', 'Mbit/s', good, 0);
+          svg += dial(600, 190, 150, 'sensor.ookla_speedtest_upload', 250, 'Upload', 'Mbit/s', good, 0);
+          svg += dial(1000, 190, 150, 'sensor.ookla_speedtest_ping', 100, 'Latency', 'ms', lowIsGood, 1);
+          const xs = [180, 460, 740, 1020];
+          carts.forEach((c, i) => { svg += cart(xs[i], 410, c[0], c[1], c[2], c[3]); });
+          svg += '</svg>';
+          return svg;
+        ]]]

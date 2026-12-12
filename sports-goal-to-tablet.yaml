@@ -1,0 +1,24 @@
+# OPTIONAL automation: when a goal announcement is sent to a Fully Kiosk tablet's text-to-speech,
+# also load the Sports page with #goal=<message> so the full-screen spinning-light banner shows on the tablet.
+# Needs: Fully Kiosk Browser + its HA integration, and sports.html from this folder.
+# Change: YOUR_TABLET_DEVICE_ID (your tablet), and YOUR_HA_ADDRESS / YOUR_DASHBOARD in the URL (open your Sports tab in the tablet browser and copy its address).
+# Note: the "text_to_speech" entity check below assumes the Fully Kiosk TTS notify entity name contains that text.
+alias: Sports goal sound shows spinning light on tablet
+mode: queued
+max: 5
+trigger:
+- platform: event
+  event_type: call_service
+  event_data:
+    domain: notify
+    service: send_message
+condition:
+- condition: template
+  value_template: >-
+    {{ 'text_to_speech' in (trigger.event.data.service_data.entity_id | string)
+       and (trigger.event.data.service_data.message | string).startswith(('Goal!','Score!')) }}
+action:
+- service: fully_kiosk.load_url
+  data:
+    device_id: YOUR_TABLET_DEVICE_ID
+    url: "http://YOUR_HA_ADDRESS/YOUR_DASHBOARD/sports#goal={{ trigger.event.data.service_data.message | urlencode }}"

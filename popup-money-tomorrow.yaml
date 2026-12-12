@@ -1,0 +1,39 @@
+# "MONEY TOMORROW" full-screen pop-up (hidden subview). Needs: button-card (HACS).
+# Shows the items from an input_text helper (input_text.money_tomorrow) separated by " ; ".
+# You need to create that helper and fill it (mine is filled each morning from calendar events by an automation).
+# Tapping calls script.money_alert_dismiss (create your own script, e.g. one that navigates the tablet back home).
+title: Money Tomorrow
+path: money
+subview: true
+type: panel
+cards:
+- type: "custom:button-card"
+  entity: input_text.money_tomorrow
+  show_icon: false
+  show_name: false
+  show_state: false
+  show_label: false
+  tap_action:
+    action: call-service
+    service: script.money_alert_dismiss
+  extra_styles: "@keyframes moneypulse { from { background: #0b3a1a; } to { background: #1b7a3a; } }"
+  styles:
+    card:
+    - height: "calc(100vh - 64px)"
+    - border-radius: "0"
+    - animation: moneypulse 1.5s infinite alternate
+    - border: none
+    custom_fields:
+      scene:
+      - width: "100%"
+      - color: "#ffffff"
+      - text-align: center
+    grid:
+    - grid-template-areas: "\"scene\""
+    - grid-template-columns: "1fr"
+    - grid-template-rows: "1fr"
+  custom_fields:
+    scene: "[[[ const raw=(entity.state||'').trim(); const items=raw && raw!=='unknown' ? raw.split(' ; ') : []; const d=new Date(); d.setDate(d.getDate()+1); const day=d.toLocaleDateString('en-CA',{weekday:'long',month:'long',day:'numeric'}); const list=items.length ? items.map(i=>`<div style=\"font-size:4.2vw;margin:1.2vh 0;word-wrap:break-word\">• ${i}</div>`).join('') : '<div style=\"font-size:4vw\">No money items found.</div>'; return `<div style=\"font-family:sans-serif;display:flex;flex-direction:column;justify-content:center;min-height:calc(100vh - 64px);padding:4vw;box-sizing:border-box;overflow-x:hidden\"><div style=\"font-size:5.5vw;font-weight:700\">💰 MONEY TOMORROW</div><div style=\"font-size:4.5vw;margin:1vh 0 3vh;opacity:.9\">${day}</div><div style=\"text-align:left;display:inline-block;margin:0 auto;max-width:90vw\">${list}</div><div style=\"font-size:3vw;margin-top:4vh;opacity:.8\">Tap anywhere to close</div></div>`; ]]]"
+  hold_action:
+    action: call-service
+    service: script.money_alert_dismiss

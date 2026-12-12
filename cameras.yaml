@@ -1,0 +1,142 @@
+# CAMERAS tab (view). Needs: card-mod (HACS). Built-in picture-entity cards, each with a colored glow frame and a "LIVE" tag.
+# Change entity and name on each card. To add a camera, copy one card and change the entity and the two color values.
+title: Cameras
+path: cameras
+icon: "mdi:cctv"
+type: panel
+background: "radial-gradient(circle at 50% 30%, #121a2c 0%, #070a12 75%)"
+cards:
+- type: grid
+  columns: 3
+  square: false
+  cards:
+  - type: picture-entity
+    entity: camera.front_door
+    name: Front Door
+    camera_view: auto
+    show_name: true
+    show_state: false
+    card_mod:
+      style: |-
+        ha-card {
+          border-radius: 34px;
+          border: 5px solid #141c2e;
+          box-shadow: 0 0 0 3px #b967ff, 0 0 26px #b967ff88;
+          overflow: hidden;
+          background: #05080e;
+        }
+        ha-card::after {
+          content: "\25CF LIVE";
+          position: absolute;
+          top: 14px;
+          left: 20px;
+          color: #ff4d4d;
+          font: 700 15px Roboto, sans-serif;
+          letter-spacing: 2px;
+          text-shadow: 0 0 8px #ff4d4d;
+          pointer-events: none;
+        }
+  - type: picture-entity
+    entity: camera.driveway
+    name: Driveway
+    camera_view: auto
+    show_name: true
+    show_state: false
+    card_mod:
+      style: |-
+        ha-card {
+          border-radius: 34px;
+          border: 5px solid #141c2e;
+          box-shadow: 0 0 0 3px #67e8f9, 0 0 26px #67e8f988;
+          overflow: hidden;
+          background: #05080e;
+        }
+        ha-card::after {
+          content: "\25CF LIVE";
+          position: absolute;
+          top: 14px;
+          left: 20px;
+          color: #ff4d4d;
+          font: 700 15px Roboto, sans-serif;
+          letter-spacing: 2px;
+          text-shadow: 0 0 8px #ff4d4d;
+          pointer-events: none;
+        }
+  - type: picture-entity
+    entity: camera.garage
+    name: Garage
+    camera_view: auto
+    show_name: true
+    show_state: false
+    card_mod:
+      style: |-
+        ha-card {
+          border-radius: 34px;
+          border: 5px solid #141c2e;
+          box-shadow: 0 0 0 3px #fbbf24, 0 0 26px #fbbf2488;
+          overflow: hidden;
+          background: #05080e;
+        }
+        ha-card::after {
+          content: "\25CF LIVE";
+          position: absolute;
+          top: 14px;
+          left: 20px;
+          color: #ff4d4d;
+          font: 700 15px Roboto, sans-serif;
+          letter-spacing: 2px;
+          text-shadow: 0 0 8px #ff4d4d;
+          pointer-events: none;
+        }
+  - type: picture-entity
+    entity: camera.main_floor
+    name: Main Floor
+    camera_view: auto
+    show_name: true
+    show_state: false
+    card_mod:
+      style: |-
+        ha-card {
+          border-radius: 34px;
+          border: 5px solid #141c2e;
+          box-shadow: 0 0 0 3px #4ade80, 0 0 26px #4ade8088;
+          overflow: hidden;
+          background: #05080e;
+        }
+        ha-card::after {
+          content: "\25CF LIVE";
+          position: absolute;
+          top: 14px;
+          left: 20px;
+          color: #ff4d4d;
+          font: 700 15px Roboto, sans-serif;
+          letter-spacing: 2px;
+          text-shadow: 0 0 8px #ff4d4d;
+          pointer-events: none;
+        }
+  - type: picture-entity
+    entity: camera.basement
+    name: Basement
+    camera_view: auto
+    show_name: true
+    show_state: false
+    card_mod:
+      style: |-
+        ha-card {
+          border-radius: 34px;
+          border: 5px solid #141c2e;
+          box-shadow: 0 0 0 3px #f472b6, 0 0 26px #f472b688;
+          overflow: hidden;
+          background: #05080e;
+        }
+        ha-card::after {
+          content: "\25CF LIVE";
+          position: absolute;
+          top: 14px;
+          left: 20px;
+          color: #ff4d4d;
+          font: 700 15px Roboto, sans-serif;
+          letter-spacing: 2px;
+          text-shadow: 0 0 8px #ff4d4d;
+          pointer-events: none;
+        }

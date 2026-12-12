@@ -1,0 +1,34 @@
+# LOW BATTERY full-screen pop-up for a wall tablet (hidden subview). Needs: button-card (HACS).
+# Change entity to your tablet's battery sensor.
+title: Low Battery
+path: lowbattery
+subview: true
+type: panel
+cards:
+- type: "custom:button-card"
+  entity: sensor.your_tablet_battery
+  show_icon: false
+  show_name: false
+  show_state: false
+  show_label: false
+  tap_action:
+    action: navigate
+    navigation_path: "/home-control/home"
+  extra_styles: "@keyframes battpulse { from { background: #3a0b0b; } to { background: #c62828; } }"
+  styles:
+    card:
+    - height: "calc(100vh - 64px)"
+    - border-radius: "0"
+    - animation: battpulse 1s infinite alternate
+    - border: none
+    custom_fields:
+      scene:
+      - width: "100%"
+      - color: "#ffffff"
+      - text-align: center
+    grid:
+    - grid-template-areas: "\"scene\""
+    - grid-template-columns: "1fr"
+    - grid-template-rows: "1fr"
+  custom_fields:
+    scene: "[[[ const p = Math.round(parseFloat(entity.state)); return `<div style=\"font-family:sans-serif;display:flex;flex-direction:column;justify-content:center;height:calc(100vh - 64px)\"><div style=\"font-size:7vw;font-weight:600;letter-spacing:.1em\">LOW BATTERY</div><div style=\"font-size:24vw;font-weight:800;line-height:1\">${p}%</div><div style=\"font-size:3vw;opacity:.85\">Plug the tablet in. Tap anywhere to dismiss.</div></div>`; ]]]"

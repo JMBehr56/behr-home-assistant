@@ -1,0 +1,82 @@
+# STOCKS tab (view). Needs: button-card (HACS) + a Yahoo Finance integration that creates sensors named sensor.yahoofinance_<something>
+# (I use the "yahoofinance" custom integration; sensors expose regularMarketChange, regularMarketDayLow/High, fiftyTwoWeekLow/High attributes).
+# Edit the "list" line: the part after sensor.yahoofinance_ for each symbol you track (5 rows fit). Price label says CAD; change it if you like.
+title: Stocks
+path: stocks
+icon: "mdi:chart-line"
+type: panel
+background: "radial-gradient(circle at 50% 30%, #121a2c 0%, #070a12 75%)"
+cards:
+- type: "custom:button-card"
+  show_name: false
+  show_icon: false
+  show_state: false
+  triggers_update: all
+  styles:
+    card:
+    - background: transparent
+    - border: none
+    - box-shadow: none
+    - padding: 0
+    - height: "calc(100vh - 64px)"
+    grid:
+    - grid-template-areas: "\"scene\""
+    - grid-template-columns: "1fr"
+    - grid-template-rows: "1fr"
+    custom_fields:
+      scene:
+      - width: "100%"
+      - height: "100%"
+  custom_fields:
+    scene: |-
+      [[[
+        const FONT = "font-family: Roboto, sans-serif;";
+        const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const clamp = (v) => Math.max(0, Math.min(1, v));
+        const list = ['symbol_1', 'symbol_2', 'symbol_3', 'symbol_4', 'symbol_5'];
+        const UP = '#3ddc84';
+        const DOWN = '#ff5a4f';
+        const FLAT = '#9aa6b8';
+        const titleCase = (s) => String(s).toLowerCase().replace(/(^|\s)\S/g, (m) => m.toUpperCase());
+        const fmt = (v, d) => (typeof v === 'number' ? v.toFixed(d) : '--');
+        const bar = (x, y, w, lo, hi, val, col, label) => {
+          let s = '';
+          const pos = (typeof lo === 'number' && typeof hi === 'number' && typeof val === 'number' && hi > lo) ? clamp((val - lo) / (hi - lo)) : 0.5;
+          s += `<rect x="${x}" y="${y}" width="${w}" height="10" rx="5" fill="#1b2335"/>`;
+          s += `<rect x="${x}" y="${y}" width="${(w * pos).toFixed(1)}" height="10" rx="5" fill="${col}" opacity="0.55"/>`;
+          s += `<circle cx="${(x + w * pos).toFixed(1)}" cy="${y + 5}" r="9" fill="#ffffff" stroke="${col}" stroke-width="3"/>`;
+          s += `<text x="${x}" y="${y + 34}" font-size="14" fill="#8fa0ba" style="${FONT}">${fmt(lo, 2)}</text>`;
+          s += `<text x="${x + w}" y="${y + 34}" text-anchor="end" font-size="14" fill="#8fa0ba" style="${FONT}">${fmt(hi, 2)}</text>`;
+          s += `<text x="${x + w / 2}" y="${y - 12}" text-anchor="middle" font-size="13" letter-spacing="2" fill="#8fa0ba" style="${FONT}">${label}</text>`;
+          return s;
+        };
+        let o = `<svg viewBox="0 0 1200 640" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" style="display:block">`;
+        o += `<defs><filter id="sg" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="8"/></filter></defs>`;
+        o += `<text x="50" y="50" font-size="30" font-weight="700" letter-spacing="6" fill="#e6ecf5" style="${FONT}">MARKETS</text>`;
+        list.forEach((k, i) => {
+          const e = states['sensor.yahoofinance_' + k];
+          const y = 76 + i * 112;
+          if (!e) { return; }
+          const a = e.attributes || {};
+          const price = parseFloat(e.state);
+          const chg = typeof a.regularMarketChange === 'number' ? a.regularMarketChange : 0;
+          const pct = typeof a.regularMarketChangePercent === 'number' ? a.regularMarketChangePercent : 0;
+          const col = chg > 0 ? UP : (chg < 0 ? DOWN : FLAT);
+          o += `<rect x="30" y="${y + 4}" width="1140" height="92" rx="46" fill="${col}" opacity="0.22" filter="url(#sg)"/>`;
+          o += `<rect x="30" y="${y}" width="1140" height="92" rx="46" fill="#0d1320" stroke="${col}" stroke-width="3"/>`;
+          const tri = chg > 0 ? `M78 ${y + 60} L98 ${y + 28} L118 ${y + 60}Z` : (chg < 0 ? `M78 ${y + 32} L98 ${y + 64} L118 ${y + 32}Z` : `M78 ${y + 46} L118 ${y + 46}`);
+          o += chg === 0 ? `<path d="${tri}" stroke="${col}" stroke-width="8" stroke-linecap="round"/>` : `<path d="${tri}" fill="${col}"/>`;
+          o += `<text x="150" y="${y + 42}" font-size="34" font-weight="700" fill="#ffffff" style="${FONT}">${esc(String(a.symbol || k).replace(/\..*$/, ''))}</text>`;
+          o += `<text x="150" y="${y + 70}" font-size="16" fill="#8fa0ba" style="${FONT}">${esc(titleCase(String(a.friendly_name || '').slice(0, 30)))}</text>`;
+          o += `<text x="540" y="${y + 46}" text-anchor="end" font-size="44" font-weight="700" fill="#ffffff" style="${FONT}">${isNaN(price) ? '--' : price.toFixed(2)}</text>`;
+          o += `<text x="540" y="${y + 74}" text-anchor="end" font-size="16" fill="#8fa0ba" style="${FONT}">CAD</text>`;
+          o += `<text x="570" y="${y + 40}" font-size="24" font-weight="700" fill="${col}" style="${FONT}">${chg > 0 ? '+' : ''}${chg.toFixed(2)}</text>`;
+          o += `<text x="570" y="${y + 68}" font-size="20" fill="${col}" style="${FONT}">${pct > 0 ? '+' : ''}${pct.toFixed(2)}%</text>`;
+          o += bar(700, y + 40, 200, a.regularMarketDayLow, a.regularMarketDayHigh, price, col, 'TODAY');
+          o += bar(940, y + 40, 200, a.fiftyTwoWeekLow, a.fiftyTwoWeekHigh, price, col, '52 WEEKS');
+        });
+        o += `</svg>`;
+        return o;
+      ]]]
+  tap_action:
+    action: none

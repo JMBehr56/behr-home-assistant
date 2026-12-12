@@ -1,0 +1,331 @@
+# SHARED button-card templates used by the tab files (Lights, Media, Home calendar, Groceries).
+# Needs: button-card (HACS).
+# Paste this block at the TOP LEVEL of your dashboard's raw configuration (same level as "views:").
+# If your dashboard already has button_card_templates, merge these in under it.
+button_card_templates:
+  speaker_cabinet:
+    show_name: false
+    show_icon: false
+    show_state: false
+    aspect_ratio: "17/10"
+    styles:
+      card:
+      - background: transparent
+      - border: none
+      - box-shadow: none
+      - padding: 0
+      grid:
+      - grid-template-areas: "\"scene\""
+      - grid-template-columns: "1fr"
+      - grid-template-rows: "1fr"
+      custom_fields:
+        scene:
+        - width: "100%"
+        - height: "100%"
+    custom_fields:
+      scene: |-
+        [[[
+          const st = entity.state;
+          const playing = st === 'playing';
+          const paused = st === 'paused';
+          const label = playing ? 'Playing' : (paused ? 'Paused' : (st === 'unavailable' ? 'Unavailable' : (st === 'idle' ? 'Idle' : 'Off')));
+          const col = playing ? '#3ddc84' : (paused ? '#f5b82e' : '#9aa6ba');
+          const FONT = "font-family: Roboto, sans-serif;";
+          let s = `<svg viewBox="0 0 340 200" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" class="${playing ? 'pl' : ''}" style="display:block">`;
+          s += `<style>@keyframes thump{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}@keyframes wave{0%{opacity:.15}50%{opacity:1}100%{opacity:.15}}.cone{transform-box:fill-box;transform-origin:center}.w{opacity:0}.pl .cone{animation:thump .55s ease-in-out infinite}.pl .w{animation:wave 1.2s ease-in-out infinite}.pl .w2{animation-delay:.2s}.pl .w3{animation-delay:.4s}</style>`;
+          s += `<rect x="20" y="16" width="92" height="168" rx="10" fill="#1b2335" stroke="${col}" stroke-width="4"/>`;
+          s += `<rect x="28" y="24" width="76" height="152" rx="6" fill="#0a0f1a" stroke="#3b475c" stroke-width="2"/>`;
+          s += `<circle cx="66" cy="54" r="15" fill="#05080e" stroke="#9aa6ba" stroke-width="3"/>`;
+          s += `<circle cx="66" cy="54" r="5" fill="#3b475c"/>`;
+          s += `<g class="cone"><circle cx="66" cy="124" r="36" fill="#05080e" stroke="#9aa6ba" stroke-width="4"/><circle cx="66" cy="124" r="24" fill="#111826" stroke="#3b475c" stroke-width="2"/><circle cx="66" cy="124" r="11" fill="#2a3448"/></g>`;
+          s += `<g fill="none" stroke="${col}" stroke-width="4" stroke-linecap="round">`;
+          s += `<path class="w w1" d="M124 108 Q136 124 124 140"/>`;
+          s += `<path class="w w2" d="M134 94 Q152 124 134 154"/>`;
+          s += `<path class="w w3" d="M144 80 Q168 124 144 168"/>`;
+          s += `</g>`;
+          s += `<text x="178" y="108" font-size="20" font-weight="700" fill="#e6ecf5" style="${FONT}">${variables.name}</text>`;
+          s += `<text x="178" y="134" font-size="16" fill="${col}" style="${FONT}">${label}</text>`;
+          s += `</svg>`;
+          return s;
+        ]]]
+
+  stereo_btn:
+    show_name: false
+    show_icon: false
+    show_state: false
+    aspect_ratio: "2/1"
+    styles:
+      card:
+      - background: transparent
+      - border: none
+      - box-shadow: none
+      - padding: 0
+      grid:
+      - grid-template-areas: "\"scene\""
+      - grid-template-columns: "1fr"
+      - grid-template-rows: "1fr"
+      custom_fields:
+        scene:
+        - width: "100%"
+        - height: "100%"
+    custom_fields:
+      scene: |-
+        [[[
+          const k = variables.kind;
+          const playing = entity.state === 'playing';
+          const g = '#1ed760';
+          let icon = '';
+          if (k === 'prev') {
+            icon = `<polygon points="124,34 124,66 100,50" fill="${g}"/><polygon points="100,34 100,66 76,50" fill="${g}"/>`;
+          } else if (k === 'next') {
+            icon = `<polygon points="76,34 76,66 100,50" fill="${g}"/><polygon points="100,34 100,66 124,50" fill="${g}"/>`;
+          } else if (playing) {
+            icon = `<rect x="84" y="32" width="11" height="36" rx="2" fill="${g}"/><rect x="105" y="32" width="11" height="36" rx="2" fill="${g}"/>`;
+          } else {
+            icon = `<polygon points="86,30 86,70 120,50" fill="${g}"/>`;
+          }
+          return `<svg viewBox="0 0 200 100" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" style="display:block"><circle cx="100" cy="50" r="42" fill="#1b2335" stroke="#9aa6ba" stroke-width="4"/><circle cx="100" cy="50" r="34" fill="#0a0f1a" stroke="${g}" stroke-width="2"/>${icon}</svg>`;
+        ]]]
+
+  light_tile:
+    show_name: false
+    show_icon: false
+    show_state: false
+    aspect_ratio: "6/5"
+    tap_action:
+      action: toggle
+    hold_action:
+      action: more-info
+    styles:
+      card:
+      - background: transparent
+      - border: none
+      - box-shadow: none
+      - padding: 0
+      grid:
+      - grid-template-areas: "\"scene\""
+      - grid-template-columns: "1fr"
+      - grid-template-rows: "1fr"
+      custom_fields:
+        scene:
+        - width: "100%"
+        - height: "100%"
+    custom_fields:
+      scene: |-
+        [[[
+          const FONT = "font-family: Roboto, sans-serif;";
+          const k = variables.kind;
+          const acc = variables.color;
+          const id = entity.entity_id.replace(/[^a-z0-9]/gi, '_');
+          const st = entity.state;
+          const on = st === 'on';
+          const na = st === 'unavailable';
+          const at = entity.attributes || {};
+          const hasBr = typeof at.brightness === 'number';
+          const br = hasBr ? at.brightness / 255 : 1;
+          const metal = '#9aa6b8';
+          const fillOn = `url(#core${id})`;
+          const F = on ? { f: fillOn, o: 1, s: '#fff7cc' } : { f: acc, o: 0.28, s: acc };
+          let o = `<svg viewBox="0 0 240 200" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" style="display:block;overflow:visible">`;
+          o += `<defs>`;
+          o += `<linearGradient id="bg${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${acc}" stop-opacity="${on ? 0.4 : 0.18}"/><stop offset="1" stop-color="#070b13"/></linearGradient>`;
+          o += `<radialGradient id="hl${id}"><stop offset="0" stop-color="${acc}" stop-opacity="0.95"/><stop offset="1" stop-color="${acc}" stop-opacity="0"/></radialGradient>`;
+          o += `<radialGradient id="core${id}" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.4" stop-color="#ffec99"/><stop offset="1" stop-color="${acc}"/></radialGradient>`;
+          o += `<filter id="bl${id}" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="7"/></filter>`;
+          o += `</defs>`;
+          o += `<style>@keyframes breathe{0%,100%{opacity:.7}50%{opacity:1}}.halo{animation:breathe 2.6s ease-in-out infinite}</style>`;
+          if (on) { o += `<g class="halo"><circle cx="120" cy="76" r="${(70 + 30 * br).toFixed(0)}" fill="url(#hl${id})" opacity="${(0.45 + 0.4 * br).toFixed(2)}"/></g>`; }
+          o += `<ellipse cx="120" cy="142" rx="52" ry="8" fill="${acc}" opacity="${on ? 0.55 : 0.18}" filter="url(#bl${id})"/>`;
+          o += `<g transform="translate(120 70) scale(1.2) translate(-120 -78)">`;
+          if (k === 'bulb') {
+            if (on) { o += `<circle cx="120" cy="68" r="36" fill="${acc}" filter="url(#bl${id})" opacity="0.9"/>`; }
+            o += `<circle cx="120" cy="68" r="34" fill="${F.f}" fill-opacity="${F.o}" stroke="${F.s}" stroke-width="3"/>`;
+            o += `<path d="M104 96 L136 96 L132 106 L108 106 Z" fill="${metal}"/>`;
+            o += `<rect x="106" y="106" width="28" height="18" rx="4" fill="${metal}"/>`;
+            o += `<line x1="108" y1="112" x2="132" y2="112" stroke="#5b6578" stroke-width="2"/>`;
+            o += `<line x1="110" y1="118" x2="130" y2="118" stroke="#5b6578" stroke-width="2"/>`;
+          } else if (k === 'lamp') {
+            if (on) { o += `<polygon points="86,40 154,40 142,88 98,88" fill="${acc}" filter="url(#bl${id})" opacity="0.9"/>`; }
+            o += `<polygon points="86,40 154,40 142,88 98,88" fill="${F.f}" fill-opacity="${F.o}" stroke="${F.s}" stroke-width="3" stroke-linejoin="round"/>`;
+            o += `<rect x="117" y="88" width="6" height="34" fill="${metal}"/>`;
+            o += `<ellipse cx="120" cy="126" rx="28" ry="7" fill="${metal}"/>`;
+          } else if (k === 'outdoor') {
+            o += `<rect x="116" y="22" width="8" height="12" fill="${metal}"/>`;
+            o += `<polygon points="94,46 146,46 132,34 108,34" fill="${metal}"/>`;
+            if (on) { o += `<rect x="100" y="46" width="40" height="56" rx="4" fill="${acc}" filter="url(#bl${id})" opacity="0.9"/>`; }
+            o += `<rect x="100" y="46" width="40" height="56" rx="4" fill="${F.f}" fill-opacity="${F.o}" stroke="${F.s}" stroke-width="3"/>`;
+            o += `<line x1="120" y1="46" x2="120" y2="102" stroke="#5b6578" stroke-width="2"/>`;
+            o += `<rect x="94" y="102" width="52" height="8" rx="3" fill="${metal}"/>`;
+          } else if (k === 'flood') {
+            o += `<rect x="82" y="44" width="76" height="44" rx="8" fill="#1b2335" stroke="${metal}" stroke-width="3"/>`;
+            if (on) { o += `<circle cx="104" cy="66" r="14" fill="${acc}" filter="url(#bl${id})"/><circle cx="136" cy="66" r="14" fill="${acc}" filter="url(#bl${id})"/>`; }
+            o += `<circle cx="104" cy="66" r="14" fill="${F.f}" fill-opacity="${F.o}" stroke="${F.s}" stroke-width="2"/>`;
+            o += `<circle cx="136" cy="66" r="14" fill="${F.f}" fill-opacity="${F.o}" stroke="${F.s}" stroke-width="2"/>`;
+            o += `<rect x="112" y="88" width="16" height="20" fill="${metal}"/>`;
+            o += `<rect x="98" y="106" width="44" height="8" rx="3" fill="${metal}"/>`;
+          } else if (k === 'tv') {
+            if (on) { o += `<rect x="66" y="38" width="108" height="66" rx="8" fill="none" stroke="${acc}" stroke-width="10" filter="url(#bl${id})"/>`; }
+            o += `<rect x="66" y="38" width="108" height="66" rx="6" fill="${on ? acc : '#05080e'}" fill-opacity="${on ? 0.35 : 1}" stroke="${on ? acc : '#5b6578'}" stroke-width="5"/>`;
+            o += `<rect x="108" y="104" width="24" height="10" fill="${metal}"/>`;
+            o += `<rect x="94" y="114" width="52" height="6" rx="3" fill="${metal}"/>`;
+          } else if (k === 'bed') {
+            if (on) { o += `<ellipse cx="120" cy="120" rx="74" ry="12" fill="${acc}" filter="url(#bl${id})" opacity="0.95"/>`; }
+            o += `<rect x="74" y="104" width="8" height="16" rx="2" fill="${metal}"/>`;
+            o += `<rect x="158" y="104" width="8" height="16" rx="2" fill="${metal}"/>`;
+            o += `<rect x="72" y="34" width="96" height="40" rx="10" fill="#2a3448" stroke="${on ? acc : metal}" stroke-width="3"/>`;
+            o += `<rect x="68" y="66" width="104" height="42" rx="9" fill="#1b2335" stroke="${on ? acc : metal}" stroke-width="3"/>`;
+            o += `<rect x="78" y="56" width="38" height="18" rx="9" fill="#e6ecf5" fill-opacity="${on ? 0.95 : 0.4}"/>`;
+            o += `<rect x="124" y="56" width="38" height="18" rx="9" fill="#e6ecf5" fill-opacity="${on ? 0.95 : 0.4}"/>`;
+            o += `<rect x="68" y="78" width="104" height="30" rx="9" fill="${acc}" fill-opacity="${on ? 0.9 : 0.3}"/>`;
+            o += `<line x1="68" y1="84" x2="172" y2="84" stroke="#ffffff" stroke-opacity="${on ? 0.55 : 0.2}" stroke-width="3"/>`;
+          } else if (k === 'desk') {
+            if (on) { o += `<rect x="80" y="42" width="64" height="44" rx="6" fill="${acc}" filter="url(#bl${id})" opacity="0.9"/><ellipse cx="120" cy="126" rx="62" ry="9" fill="${acc}" filter="url(#bl${id})" opacity="0.9"/>`; }
+            o += `<rect x="66" y="102" width="8" height="26" rx="2" fill="${metal}"/>`;
+            o += `<rect x="166" y="102" width="8" height="26" rx="2" fill="${metal}"/>`;
+            o += `<rect x="150" y="62" width="22" height="32" rx="4" fill="#1b2335" stroke="${on ? acc : metal}" stroke-width="3"/>`;
+            o += `<circle cx="161" cy="72" r="3" fill="${on ? '#3ddc84' : '#3b475c'}"/>`;
+            o += `<rect x="154" y="80" width="14" height="3" rx="1" fill="${metal}"/>`;
+            o += `<rect x="80" y="42" width="64" height="44" rx="6" fill="${on ? acc : '#05080e'}" fill-opacity="${on ? 0.4 : 1}" stroke="${on ? acc : '#5b6578'}" stroke-width="4"/>`;
+            if (on) { o += `<line x1="88" y1="54" x2="128" y2="54" stroke="#ffffff" stroke-opacity="0.7" stroke-width="3" stroke-linecap="round"/><line x1="88" y1="64" x2="136" y2="64" stroke="#ffffff" stroke-opacity="0.5" stroke-width="3" stroke-linecap="round"/><line x1="88" y1="74" x2="118" y2="74" stroke="#ffffff" stroke-opacity="0.5" stroke-width="3" stroke-linecap="round"/>`; }
+            o += `<rect x="106" y="86" width="12" height="8" fill="${metal}"/>`;
+            o += `<rect x="96" y="92" width="32" height="4" rx="2" fill="${metal}"/>`;
+            o += `<rect x="130" y="95" width="16" height="4" rx="2" fill="#1b2335" stroke="${metal}" stroke-width="2"/>`;
+            o += `<rect x="54" y="96" width="132" height="10" rx="4" fill="#3a4559" stroke="${on ? acc : metal}" stroke-width="3"/>`;
+          } else if (k === 'plug') {
+            o += `<rect x="80" y="36" width="80" height="80" rx="14" fill="#1b2335" stroke="${on ? acc : metal}" stroke-width="4"/>`;
+            if (on) { o += `<rect x="100" y="62" width="8" height="22" fill="${acc}" filter="url(#bl${id})"/><rect x="132" y="62" width="8" height="22" fill="${acc}" filter="url(#bl${id})"/>`; }
+            o += `<rect x="100" y="62" width="8" height="22" rx="2" fill="${on ? '#ffffff' : acc}" fill-opacity="${on ? 1 : 0.35}"/>`;
+            o += `<rect x="132" y="62" width="8" height="22" rx="2" fill="${on ? '#ffffff' : acc}" fill-opacity="${on ? 1 : 0.35}"/>`;
+            o += `<circle cx="120" cy="98" r="5" fill="${on ? '#ffffff' : acc}" fill-opacity="${on ? 1 : 0.35}"/>`;
+            o += `<circle cx="120" cy="49" r="5" fill="${on ? acc : '#3b475c'}"/>`;
+          } else if (k === 'away') {
+            if (on) { o += `<polygon points="120,32 172,74 68,74" fill="${acc}" filter="url(#bl${id})"/><rect x="82" y="74" width="76" height="46" fill="${acc}" filter="url(#bl${id})"/>`; }
+            o += `<polygon points="120,32 172,74 68,74" fill="${acc}" fill-opacity="${on ? 0.95 : 0.28}" stroke="${on ? '#ffd0d0' : acc}" stroke-width="3" stroke-linejoin="round"/>`;
+            o += `<rect x="82" y="74" width="76" height="46" fill="${acc}" fill-opacity="${on ? 0.8 : 0.2}" stroke="${on ? '#ffd0d0' : acc}" stroke-width="3"/>`;
+            o += `<rect x="112" y="92" width="16" height="28" fill="#0a0f1a"/>`;
+          }
+          o += `</g>`;
+          const nm = variables.name;
+          let stext = on ? (hasBr && k !== 'away' ? Math.round(br * 100) + '%' : 'On') : (na ? 'Unavailable' : 'Off');
+          if (k === 'away') { stext = on ? 'Away' : 'Home'; }
+          o += `<text x="120" y="160" text-anchor="middle" font-size="22" font-weight="700" fill="#ffffff" style="${FONT}">${nm}</text>`;
+          o += `<rect x="72" y="167" width="96" height="24" rx="12" fill="${acc}" fill-opacity="${on ? 0.9 : 0.22}"/>`;
+          o += `<text x="120" y="184" text-anchor="middle" font-size="16" font-weight="700" fill="${on ? '#0a0f1a' : acc}" style="${FONT}">${stext}</text>`;
+          o += `</svg>`;
+          return o;
+        ]]]
+
+  calendar_leaf:
+    show_name: false
+    show_icon: false
+    show_state: false
+    styles:
+      card:
+      - background: transparent
+      - border: none
+      - box-shadow: none
+      - padding: 0
+      grid:
+      - grid-template-areas: "\"scene\""
+      - grid-template-columns: "1fr"
+      - grid-template-rows: "1fr"
+      custom_fields:
+        scene:
+        - width: "100%"
+        - height: "100%"
+    custom_fields:
+      scene: |-
+        [[[
+        const FONT = "font-family: Roboto, sans-serif;";
+        const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const cut = (s, n) => (s.length > n ? s.slice(0, n - 1) + '...' : s);
+        const off = variables.offset;
+        const band = variables.color;
+        const d = new Date();
+        d.setDate(d.getDate() + off);
+        const wd = d.toLocaleDateString('en-CA', { weekday: 'short' }).toUpperCase();
+        const mon = d.toLocaleDateString('en-CA', { month: 'short' }).toUpperCase();
+        const day = d.getDate();
+        const raw = entity.state;
+        const empty = ['', 'unknown', 'unavailable'].indexOf(raw) >= 0;
+        const lines = empty ? [] : String(raw).split(/\r?\n/).map((s) => s.trim()).filter((s) => s.length > 0);
+        const shown = lines.slice(0, 5);
+        const more = lines.length - shown.length;
+        const dots = ['#4ade80', '#38bdf8', '#f472b6', '#fbbf24', '#c4b5fd'];
+        let o = `<svg viewBox="0 0 600 232" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" style="display:block;overflow:visible">`;
+        o += `<defs><filter id="lf${off}" x="-20%" y="-20%" width="140%" height="150%"><feGaussianBlur stdDeviation="6"/></filter></defs>`;
+        o += `<rect x="8" y="14" width="584" height="212" rx="18" fill="${band}" opacity="0.35" filter="url(#lf${off})"/>`;
+        o += `<rect x="4" y="8" width="592" height="216" rx="18" fill="#0f1830" stroke="${band}" stroke-width="2"/>`;
+        o += `<path d="M4 52 V26 a18 18 0 0 1 18 -18 H578 a18 18 0 0 1 18 18 V52Z" fill="${band}"/>`;
+        o += `<circle cx="70" cy="8" r="7" fill="#0a0f1a" stroke="#cfd8e6" stroke-width="3"/>`;
+        o += `<circle cx="530" cy="8" r="7" fill="#0a0f1a" stroke="#cfd8e6" stroke-width="3"/>`;
+        o += `<text x="22" y="39" font-size="21" font-weight="700" fill="#0a0f1a" style="${FONT}">${variables.label}</text>`;
+        o += `<text x="580" y="39" text-anchor="end" font-size="18" font-weight="700" fill="#0a0f1a" style="${FONT}">${wd} ${day} ${mon}</text>`;
+        if (empty || lines.length === 0) {
+          o += `<text x="300" y="130" text-anchor="middle" font-size="19" font-style="italic" fill="#8fa0ba" style="${FONT}">Nothing planned</text>`;
+        } else {
+          shown.forEach((ln, i) => {
+            const y = 84 + i * 29;
+            o += `<circle cx="26" cy="${y - 6}" r="5" fill="${dots[i % dots.length]}"/>`;
+            o += `<text x="40" y="${y}" font-size="23" fill="#e6ecf5" style="${FONT}">${esc(cut(ln, 46))}</text>`;
+          });
+          if (more > 0) { o += `<text x="40" y="${84 + shown.length * 29}" font-size="15" fill="#8fa0ba" style="${FONT}">+${more} more</text>`; }
+        }
+        o += `</svg>`;
+        return o;
+        ]]]
+
+  grocery_item:
+    show_state: false
+    icon: "mdi:checkbox-blank-circle-outline"
+    tap_action:
+      action: toggle
+    styles:
+      card:
+      - height: "64px"
+      - border-radius: "12px"
+      - padding: "6px"
+      - background-color: "#16a34a"
+      - color: "#ffffff"
+      name:
+      - font-size: "14px"
+      - white-space: normal
+      - line-height: "1.1"
+      - color: "#ffffff"
+      icon:
+      - width: "22px"
+      - color: "#ffffff"
+    state:
+    - value: "on"
+      icon: "mdi:cart-check"
+      styles:
+        card:
+        - background-color: "#f59e0b"
+        - color: "#111111"
+        icon:
+        - color: "#111111"
+        name:
+        - font-weight: bold
+        - color: "#111111"
+  grocery_header:
+    show_icon: false
+    show_state: false
+    tap_action:
+      action: none
+    styles:
+      card:
+      - height: "44px"
+      - background-color: "#2563eb"
+      - color: "#ffffff"
+      - border-radius: "12px"
+      - box-shadow: none
+      - padding: "0 14px"
+      - margin-top: "28px"
+      grid:
+      - grid-template-areas: "\"n\""
+      - grid-template-columns: "1fr"
+      name:
+      - font-size: "18px"
+      - font-weight: bold
+      - justify-self: start
+      - color: "#ffffff"

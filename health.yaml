@@ -1,0 +1,597 @@
+# HEALTH tab (view): body numbers as big tiles (weight, steps, sleep, waist measurement) plus a blood-pressure log table.
+# Needs: button-card + card-mod (HACS).
+# THIS IS A TEMPLATE: it only shows data you provide. The sensors are ones I create myself, so make your own with the same names
+# (or rename them here): weight_today, weight_1_week_avg ..., steps_today ..., sleep_last_night ..., belly_inches, belly_4_weeks_ago, belly_8_weeks_ago.
+# Mine are fed from Apple Health via Health Auto Export into Home Assistant, plus template sensors for the averages.
+# Blood pressure: input_text.bp_log holds records as  YYYYMMDD,sys,dia,pulse;YYYYMMDD,sys,dia,pulse;...
+# Optional lock: I wrap this whole page in the restriction-card (HACS) so it needs a PIN to open. Not included here, add your own if you want that.
+# Units: pounds (lb), inches (in), hours. Change the unit text in the tiles if you use metric.
+title: Health
+path: health
+icon: "mdi:heart-pulse"
+type: panel
+background: "radial-gradient(circle at 50% 30%, #121a2c 0%, #070a12 75%)"
+cards:
+- type: vertical-stack
+  cards:
+  - type: grid
+    columns: 4
+    square: false
+    cards:
+      - type: "custom:button-card"
+        entity: sensor.weight_today
+        show_name: false
+        show_icon: false
+        show_state: false
+        tap_action:
+          action: none
+        triggers_update: all
+        custom_fields:
+          label: "Weight today"
+          value: "[[[ const s=states['sensor.weight_today']; const ok=s&&!isNaN(parseFloat(s.state)); const n=ok?(parseFloat(s.state).toFixed(1)):'--'; return '<span style=\"color:#7dd3fc\">'+n+'</span><span style=\"font-size:20px;font-weight:500;opacity:.65;margin-left:6px\">lb</span>'; ]]]"
+        styles:
+          card:
+          - background: "rgba(255,255,255,0.05)"
+          - border-radius: "20px"
+          - border: "1px solid rgba(255,255,255,0.08)"
+          - box-shadow: none
+          - padding: "18px 20px"
+          - height: "150px"
+          grid:
+          - grid-template-areas: "\"label\" \"value\""
+          - grid-template-rows: auto 1fr
+          - grid-template-columns: "1fr"
+          custom_fields:
+            label:
+            - justify-self: start
+            - font-size: "14px"
+            - letter-spacing: "1.5px"
+            - text-transform: uppercase
+            - color: "rgba(255,255,255,0.6)"
+            value:
+            - justify-self: start
+            - align-self: end
+            - font-size: "52px"
+            - font-weight: "700"
+            - color: "#fff"
+
+      - type: "custom:button-card"
+        entity: sensor.weight_1_week_avg
+        show_name: false
+        show_icon: false
+        show_state: false
+        tap_action:
+          action: none
+        triggers_update: all
+        custom_fields:
+          label: "1 week average"
+          value: "[[[ const s=states['sensor.weight_1_week_avg']; const ok=s&&!isNaN(parseFloat(s.state)); const n=ok?(parseFloat(s.state).toFixed(1)):'--'; return '<span style=\"color:#7dd3fc\">'+n+'</span><span style=\"font-size:20px;font-weight:500;opacity:.65;margin-left:6px\">lb</span>'; ]]]"
+        styles:
+          card:
+          - background: "rgba(255,255,255,0.05)"
+          - border-radius: "20px"
+          - border: "1px solid rgba(255,255,255,0.08)"
+          - box-shadow: none
+          - padding: "18px 20px"
+          - height: "150px"
+          grid:
+          - grid-template-areas: "\"label\" \"value\""
+          - grid-template-rows: auto 1fr
+          - grid-template-columns: "1fr"
+          custom_fields:
+            label:
+            - justify-self: start
+            - font-size: "14px"
+            - letter-spacing: "1.5px"
+            - text-transform: uppercase
+            - color: "rgba(255,255,255,0.6)"
+            value:
+            - justify-self: start
+            - align-self: end
+            - font-size: "52px"
+            - font-weight: "700"
+            - color: "#fff"
+
+      - type: "custom:button-card"
+        entity: sensor.weight_4_week_avg
+        show_name: false
+        show_icon: false
+        show_state: false
+        tap_action:
+          action: none
+        triggers_update: all
+        custom_fields:
+          label: "4 week average"
+          value: "[[[ const s=states['sensor.weight_4_week_avg']; const ok=s&&!isNaN(parseFloat(s.state)); const n=ok?(parseFloat(s.state).toFixed(1)):'--'; return '<span style=\"color:#7dd3fc\">'+n+'</span><span style=\"font-size:20px;font-weight:500;opacity:.65;margin-left:6px\">lb</span>'; ]]]"
+        styles:
+          card:
+          - background: "rgba(255,255,255,0.05)"
+          - border-radius: "20px"
+          - border: "1px solid rgba(255,255,255,0.08)"
+          - box-shadow: none
+          - padding: "18px 20px"
+          - height: "150px"
+          grid:
+          - grid-template-areas: "\"label\" \"value\""
+          - grid-template-rows: auto 1fr
+          - grid-template-columns: "1fr"
+          custom_fields:
+            label:
+            - justify-self: start
+            - font-size: "14px"
+            - letter-spacing: "1.5px"
+            - text-transform: uppercase
+            - color: "rgba(255,255,255,0.6)"
+            value:
+            - justify-self: start
+            - align-self: end
+            - font-size: "52px"
+            - font-weight: "700"
+            - color: "#fff"
+
+      - type: "custom:button-card"
+        entity: sensor.weight_8_week_avg
+        show_name: false
+        show_icon: false
+        show_state: false
+        tap_action:
+          action: none
+        triggers_update: all
+        custom_fields:
+          label: "8 week average"
+          value: "[[[ const s=states['sensor.weight_8_week_avg']; const ok=s&&!isNaN(parseFloat(s.state)); const n=ok?(parseFloat(s.state).toFixed(1)):'--'; return '<span style=\"color:#7dd3fc\">'+n+'</span><span style=\"font-size:20px;font-weight:500;opacity:.65;margin-left:6px\">lb</span>'; ]]]"
+        styles:
+          card:
+          - background: "rgba(255,255,255,0.05)"
+          - border-radius: "20px"
+          - border: "1px solid rgba(255,255,255,0.08)"
+          - box-shadow: none
+          - padding: "18px 20px"
+          - height: "150px"
+          grid:
+          - grid-template-areas: "\"label\" \"value\""
+          - grid-template-rows: auto 1fr
+          - grid-template-columns: "1fr"
+          custom_fields:
+            label:
+            - justify-self: start
+            - font-size: "14px"
+            - letter-spacing: "1.5px"
+            - text-transform: uppercase
+            - color: "rgba(255,255,255,0.6)"
+            value:
+            - justify-self: start
+            - align-self: end
+            - font-size: "52px"
+            - font-weight: "700"
+            - color: "#fff"
+  - type: grid
+    columns: 4
+    square: false
+    cards:
+      - type: "custom:button-card"
+        entity: sensor.steps_today
+        show_name: false
+        show_icon: false
+        show_state: false
+        tap_action:
+          action: none
+        triggers_update: all
+        custom_fields:
+          label: "Steps today"
+          value: "[[[ const s=states['sensor.steps_today']; const ok=s&&!isNaN(parseFloat(s.state)); const n=ok?(Math.round(parseFloat(s.state)).toLocaleString('en-US')):'--'; return '<span style=\"color:#7dd3fc\">'+n+'</span><span style=\"font-size:20px;font-weight:500;opacity:.65;margin-left:6px\"></span>'; ]]]"
+        styles:
+          card:
+          - background: "rgba(255,255,255,0.05)"
+          - border-radius: "20px"
+          - border: "1px solid rgba(255,255,255,0.08)"
+          - box-shadow: none
+          - padding: "18px 20px"
+          - height: "150px"
+          grid:
+          - grid-template-areas: "\"label\" \"value\""
+          - grid-template-rows: auto 1fr
+          - grid-template-columns: "1fr"
+          custom_fields:
+            label:
+            - justify-self: start
+            - font-size: "14px"
+            - letter-spacing: "1.5px"
+            - text-transform: uppercase
+            - color: "rgba(255,255,255,0.6)"
+            value:
+            - justify-self: start
+            - align-self: end
+            - font-size: "52px"
+            - font-weight: "700"
+            - color: "#fff"
+
+      - type: "custom:button-card"
+        entity: sensor.steps_1_week_avg
+        show_name: false
+        show_icon: false
+        show_state: false
+        tap_action:
+          action: none
+        triggers_update: all
+        custom_fields:
+          label: "1 week average"
+          value: "[[[ const s=states['sensor.steps_1_week_avg']; const ok=s&&!isNaN(parseFloat(s.state)); const n=ok?(Math.round(parseFloat(s.state)).toLocaleString('en-US')):'--'; return '<span style=\"color:#7dd3fc\">'+n+'</span><span style=\"font-size:20px;font-weight:500;opacity:.65;margin-left:6px\"></span>'; ]]]"
+        styles:
+          card:
+          - background: "rgba(255,255,255,0.05)"
+          - border-radius: "20px"
+          - border: "1px solid rgba(255,255,255,0.08)"
+          - box-shadow: none
+          - padding: "18px 20px"
+          - height: "150px"
+          grid:
+          - grid-template-areas: "\"label\" \"value\""
+          - grid-template-rows: auto 1fr
+          - grid-template-columns: "1fr"
+          custom_fields:
+            label:
+            - justify-self: start
+            - font-size: "14px"
+            - letter-spacing: "1.5px"
+            - text-transform: uppercase
+            - color: "rgba(255,255,255,0.6)"
+            value:
+            - justify-self: start
+            - align-self: end
+            - font-size: "52px"
+            - font-weight: "700"
+            - color: "#fff"
+
+      - type: "custom:button-card"
+        entity: sensor.steps_4_week_avg
+        show_name: false
+        show_icon: false
+        show_state: false
+        tap_action:
+          action: none
+        triggers_update: all
+        custom_fields:
+          label: "4 week average"
+          value: "[[[ const s=states['sensor.steps_4_week_avg']; const ok=s&&!isNaN(parseFloat(s.state)); const n=ok?(Math.round(parseFloat(s.state)).toLocaleString('en-US')):'--'; return '<span style=\"color:#7dd3fc\">'+n+'</span><span style=\"font-size:20px;font-weight:500;opacity:.65;margin-left:6px\"></span>'; ]]]"
+        styles:
+          card:
+          - background: "rgba(255,255,255,0.05)"
+          - border-radius: "20px"
+          - border: "1px solid rgba(255,255,255,0.08)"
+          - box-shadow: none
+          - padding: "18px 20px"
+          - height: "150px"
+          grid:
+          - grid-template-areas: "\"label\" \"value\""
+          - grid-template-rows: auto 1fr
+          - grid-template-columns: "1fr"
+          custom_fields:
+            label:
+            - justify-self: start
+            - font-size: "14px"
+            - letter-spacing: "1.5px"
+            - text-transform: uppercase
+            - color: "rgba(255,255,255,0.6)"
+            value:
+            - justify-self: start
+            - align-self: end
+            - font-size: "52px"
+            - font-weight: "700"
+            - color: "#fff"
+
+      - type: "custom:button-card"
+        entity: sensor.steps_8_week_avg
+        show_name: false
+        show_icon: false
+        show_state: false
+        tap_action:
+          action: none
+        triggers_update: all
+        custom_fields:
+          label: "8 week average"
+          value: "[[[ const s=states['sensor.steps_8_week_avg']; const ok=s&&!isNaN(parseFloat(s.state)); const n=ok?(Math.round(parseFloat(s.state)).toLocaleString('en-US')):'--'; return '<span style=\"color:#7dd3fc\">'+n+'</span><span style=\"font-size:20px;font-weight:500;opacity:.65;margin-left:6px\"></span>'; ]]]"
+        styles:
+          card:
+          - background: "rgba(255,255,255,0.05)"
+          - border-radius: "20px"
+          - border: "1px solid rgba(255,255,255,0.08)"
+          - box-shadow: none
+          - padding: "18px 20px"
+          - height: "150px"
+          grid:
+          - grid-template-areas: "\"label\" \"value\""
+          - grid-template-rows: auto 1fr
+          - grid-template-columns: "1fr"
+          custom_fields:
+            label:
+            - justify-self: start
+            - font-size: "14px"
+            - letter-spacing: "1.5px"
+            - text-transform: uppercase
+            - color: "rgba(255,255,255,0.6)"
+            value:
+            - justify-self: start
+            - align-self: end
+            - font-size: "52px"
+            - font-weight: "700"
+            - color: "#fff"
+  - type: grid
+    columns: 4
+    square: false
+    cards:
+      - type: "custom:button-card"
+        entity: sensor.sleep_last_night
+        show_name: false
+        show_icon: false
+        show_state: false
+        tap_action:
+          action: none
+        triggers_update: all
+        custom_fields:
+          label: "Sleep last night"
+          value: "[[[ const s=states['sensor.sleep_last_night']; const ok=s&&!isNaN(parseFloat(s.state)); const n=ok?(parseFloat(s.state).toFixed(1)):'--'; return '<span style=\"color:#7dd3fc\">'+n+'</span><span style=\"font-size:20px;font-weight:500;opacity:.65;margin-left:6px\">hr</span>'; ]]]"
+        styles:
+          card:
+          - background: "rgba(255,255,255,0.05)"
+          - border-radius: "20px"
+          - border: "1px solid rgba(255,255,255,0.08)"
+          - box-shadow: none
+          - padding: "18px 20px"
+          - height: "150px"
+          grid:
+          - grid-template-areas: "\"label\" \"value\""
+          - grid-template-rows: auto 1fr
+          - grid-template-columns: "1fr"
+          custom_fields:
+            label:
+            - justify-self: start
+            - font-size: "14px"
+            - letter-spacing: "1.5px"
+            - text-transform: uppercase
+            - color: "rgba(255,255,255,0.6)"
+            value:
+            - justify-self: start
+            - align-self: end
+            - font-size: "52px"
+            - font-weight: "700"
+            - color: "#fff"
+
+      - type: "custom:button-card"
+        entity: sensor.sleep_1_week_avg
+        show_name: false
+        show_icon: false
+        show_state: false
+        tap_action:
+          action: none
+        triggers_update: all
+        custom_fields:
+          label: "1 week average"
+          value: "[[[ const s=states['sensor.sleep_1_week_avg']; const ok=s&&!isNaN(parseFloat(s.state)); const n=ok?(parseFloat(s.state).toFixed(1)):'--'; return '<span style=\"color:#7dd3fc\">'+n+'</span><span style=\"font-size:20px;font-weight:500;opacity:.65;margin-left:6px\">hr</span>'; ]]]"
+        styles:
+          card:
+          - background: "rgba(255,255,255,0.05)"
+          - border-radius: "20px"
+          - border: "1px solid rgba(255,255,255,0.08)"
+          - box-shadow: none
+          - padding: "18px 20px"
+          - height: "150px"
+          grid:
+          - grid-template-areas: "\"label\" \"value\""
+          - grid-template-rows: auto 1fr
+          - grid-template-columns: "1fr"
+          custom_fields:
+            label:
+            - justify-self: start
+            - font-size: "14px"
+            - letter-spacing: "1.5px"
+            - text-transform: uppercase
+            - color: "rgba(255,255,255,0.6)"
+            value:
+            - justify-self: start
+            - align-self: end
+            - font-size: "52px"
+            - font-weight: "700"
+            - color: "#fff"
+
+      - type: "custom:button-card"
+        entity: sensor.sleep_4_week_avg
+        show_name: false
+        show_icon: false
+        show_state: false
+        tap_action:
+          action: none
+        triggers_update: all
+        custom_fields:
+          label: "4 week average"
+          value: "[[[ const s=states['sensor.sleep_4_week_avg']; const ok=s&&!isNaN(parseFloat(s.state)); const n=ok?(parseFloat(s.state).toFixed(1)):'--'; return '<span style=\"color:#7dd3fc\">'+n+'</span><span style=\"font-size:20px;font-weight:500;opacity:.65;margin-left:6px\">hr</span>'; ]]]"
+        styles:
+          card:
+          - background: "rgba(255,255,255,0.05)"
+          - border-radius: "20px"
+          - border: "1px solid rgba(255,255,255,0.08)"
+          - box-shadow: none
+          - padding: "18px 20px"
+          - height: "150px"
+          grid:
+          - grid-template-areas: "\"label\" \"value\""
+          - grid-template-rows: auto 1fr
+          - grid-template-columns: "1fr"
+          custom_fields:
+            label:
+            - justify-self: start
+            - font-size: "14px"
+            - letter-spacing: "1.5px"
+            - text-transform: uppercase
+            - color: "rgba(255,255,255,0.6)"
+            value:
+            - justify-self: start
+            - align-self: end
+            - font-size: "52px"
+            - font-weight: "700"
+            - color: "#fff"
+
+      - type: "custom:button-card"
+        entity: sensor.sleep_8_week_avg
+        show_name: false
+        show_icon: false
+        show_state: false
+        tap_action:
+          action: none
+        triggers_update: all
+        custom_fields:
+          label: "8 week average"
+          value: "[[[ const s=states['sensor.sleep_8_week_avg']; const ok=s&&!isNaN(parseFloat(s.state)); const n=ok?(parseFloat(s.state).toFixed(1)):'--'; return '<span style=\"color:#7dd3fc\">'+n+'</span><span style=\"font-size:20px;font-weight:500;opacity:.65;margin-left:6px\">hr</span>'; ]]]"
+        styles:
+          card:
+          - background: "rgba(255,255,255,0.05)"
+          - border-radius: "20px"
+          - border: "1px solid rgba(255,255,255,0.08)"
+          - box-shadow: none
+          - padding: "18px 20px"
+          - height: "150px"
+          grid:
+          - grid-template-areas: "\"label\" \"value\""
+          - grid-template-rows: auto 1fr
+          - grid-template-columns: "1fr"
+          custom_fields:
+            label:
+            - justify-self: start
+            - font-size: "14px"
+            - letter-spacing: "1.5px"
+            - text-transform: uppercase
+            - color: "rgba(255,255,255,0.6)"
+            value:
+            - justify-self: start
+            - align-self: end
+            - font-size: "52px"
+            - font-weight: "700"
+            - color: "#fff"
+  - type: grid
+    columns: 4
+    square: false
+    cards:
+      - type: "custom:button-card"
+        entity: sensor.belly_inches
+        show_name: false
+        show_icon: false
+        show_state: false
+        tap_action:
+          action: none
+        triggers_update: all
+        custom_fields:
+          label: "Belly (most recent)"
+          value: "[[[ const s=states['sensor.belly_inches']; const ok=s&&!isNaN(parseFloat(s.state)); const n=ok?(parseFloat(s.state).toFixed(2)):'--'; return '<span style=\"color:#7dd3fc\">'+n+'</span><span style=\"font-size:20px;font-weight:500;opacity:.65;margin-left:6px\">in</span>'; ]]]"
+        styles:
+          card:
+          - background: "rgba(255,255,255,0.05)"
+          - border-radius: "20px"
+          - border: "1px solid rgba(255,255,255,0.08)"
+          - box-shadow: none
+          - padding: "18px 20px"
+          - height: "150px"
+          grid:
+          - grid-template-areas: "\"label\" \"value\""
+          - grid-template-rows: auto 1fr
+          - grid-template-columns: "1fr"
+          custom_fields:
+            label:
+            - justify-self: start
+            - font-size: "14px"
+            - letter-spacing: "1.5px"
+            - text-transform: uppercase
+            - color: "rgba(255,255,255,0.6)"
+            value:
+            - justify-self: start
+            - align-self: end
+            - font-size: "52px"
+            - font-weight: "700"
+            - color: "#fff"
+
+      - type: "custom:button-card"
+        entity: sensor.belly_4_weeks_ago
+        show_name: false
+        show_icon: false
+        show_state: false
+        tap_action:
+          action: none
+        triggers_update: all
+        custom_fields:
+          label: "4 weeks ago"
+          value: "[[[ const s=states['sensor.belly_4_weeks_ago']; const ok=s&&!isNaN(parseFloat(s.state)); const n=ok?(parseFloat(s.state).toFixed(2)):'--'; return '<span style=\"color:#7dd3fc\">'+n+'</span><span style=\"font-size:20px;font-weight:500;opacity:.65;margin-left:6px\">in</span>'; ]]]"
+        styles:
+          card:
+          - background: "rgba(255,255,255,0.05)"
+          - border-radius: "20px"
+          - border: "1px solid rgba(255,255,255,0.08)"
+          - box-shadow: none
+          - padding: "18px 20px"
+          - height: "150px"
+          grid:
+          - grid-template-areas: "\"label\" \"value\""
+          - grid-template-rows: auto 1fr
+          - grid-template-columns: "1fr"
+          custom_fields:
+            label:
+            - justify-self: start
+            - font-size: "14px"
+            - letter-spacing: "1.5px"
+            - text-transform: uppercase
+            - color: "rgba(255,255,255,0.6)"
+            value:
+            - justify-self: start
+            - align-self: end
+            - font-size: "52px"
+            - font-weight: "700"
+            - color: "#fff"
+
+      - type: "custom:button-card"
+        entity: sensor.belly_8_weeks_ago
+        show_name: false
+        show_icon: false
+        show_state: false
+        tap_action:
+          action: none
+        triggers_update: all
+        custom_fields:
+          label: "8 weeks ago"
+          value: "[[[ const s=states['sensor.belly_8_weeks_ago']; const ok=s&&!isNaN(parseFloat(s.state)); const n=ok?(parseFloat(s.state).toFixed(2)):'--'; return '<span style=\"color:#7dd3fc\">'+n+'</span><span style=\"font-size:20px;font-weight:500;opacity:.65;margin-left:6px\">in</span>'; ]]]"
+        styles:
+          card:
+          - background: "rgba(255,255,255,0.05)"
+          - border-radius: "20px"
+          - border: "1px solid rgba(255,255,255,0.08)"
+          - box-shadow: none
+          - padding: "18px 20px"
+          - height: "150px"
+          grid:
+          - grid-template-areas: "\"label\" \"value\""
+          - grid-template-rows: auto 1fr
+          - grid-template-columns: "1fr"
+          custom_fields:
+            label:
+            - justify-self: start
+            - font-size: "14px"
+            - letter-spacing: "1.5px"
+            - text-transform: uppercase
+            - color: "rgba(255,255,255,0.6)"
+            value:
+            - justify-self: start
+            - align-self: end
+            - font-size: "52px"
+            - font-weight: "700"
+            - color: "#fff"
+  - type: markdown
+    content: |-
+      {% set rows = states('input_text.bp_log').split(';') | select('ne','') | list %}
+      {% set ns = namespace(t='') %}
+      {% for r in (rows | reverse | list)[:6] %}{% set f = r.split(',') %}{% set ns.t = ns.t ~ '| ' ~ strptime(f[0],'%Y%m%d').strftime('%b %-d, %Y') ~ ' | ' ~ f[1] ~ ' / ' ~ f[2] ~ ' | ' ~ (f[3] if f[3] != '0' else '—') ~ ' |\n' %}{% endfor %}
+      ## Blood pressure (last 6)
+
+      | Date | Blood pressure | Pulse |
+      |---|---|---|
+      {{ ns.t }}
+    card_mod:
+      style:
+        ".": "ha-markdown { font-size: 23px; }"
+        "ha-markdown$": "table, td, th, p, strong { font-size: 22px !important; } h2 { font-size: 28px !important; } td, th { padding: 4px 14px !important; white-space: nowrap !important; line-height: 1.25 !important; } table { width: auto !important; } td:nth-child(2) { color: #f87171 !important; font-weight: 700; } td:nth-child(3) { color: #4ade80 !important; font-weight: 700; }"
